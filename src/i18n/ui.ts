@@ -20,7 +20,7 @@ export const ui = {
     languageSwitch: 'Nyelv',
     requestQuote: 'Ajánlatkérés',
     homeLink: 'Flowtech főoldal',
-    footerCta: 'Meséld el az eseményed',
+    footerCta: 'Mesélj az eseményedről',
     privacy: 'Adatvédelmi tájékoztató',
     legal: 'Impresszum',
     skipToContent: 'Ugrás a tartalomra',

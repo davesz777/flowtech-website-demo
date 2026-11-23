@@ -38,3 +38,7 @@ Showreel video, photos, client logos, reference projects, social media links, fi
 - Before each bigger step, say what you'll do and why, in one or two sentences.
 - Start a local preview so the owner can see changes in the browser.
 - Commit in small steps with clear messages. Push to GitHub only when the owner agrees.
+
+## Copy changes approved after the design (these override design-reference/)
+- **HU:** "Meséld el az eseményed" → **"Mesélj az eseményedről"** everywhere (footer button, Contact page headings such as "Mesélj az eseményedről."). EN stays "Tell us about your event".
+- **HU Home hero:** "Egy csapat, egy *FLOW*." sits on its own (third) line.

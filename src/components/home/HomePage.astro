@@ -21,6 +21,9 @@ const servicesPath = path('services', lang);
 const logos = clientLogos.length
   ? clientLogos
   : [1, 2, 3, 4].map((n) => ({ name: c.logoPlaceholder(n), src: '' }));
+const TICKER_SECONDS = 20; // time for one full loop through all logos
+const itemSeconds = TICKER_SECONDS / logos.length;
+const defaultShifts = [0.1, 0.3, 0.5, 0.7]; // used if JavaScript is off
 const slots = [0, 1, 2, 3].map((offset) => {
   const rotated = logos.map((_, i) => logos[(i + offset) % logos.length]);
   return [...rotated, ...rotated]; // doubled so the upward scroll loops seamlessly
@@ -95,7 +98,7 @@ const slots = [0, 1, 2, 3].map((offset) => {
       <p class="eyebrow clients-label">{c.trustedBy}</p>
       <div class="slots">
         {slots.map((items, i) => (
-          <div class="slot" aria-hidden={i > 0 ? 'true' : undefined}>
+          <div class="slot" aria-hidden={i > 0 ? "true" : undefined} style={`--shift: ${defaultShifts[i]}; --item-time: ${itemSeconds}s; --loop-time: ${TICKER_SECONDS}s`}>
             <ul class="ticker">
               {items.map((logo, j) => (
                 <li class="ticker-item" aria-hidden={j >= logos.length ? 'true' : undefined}>
@@ -109,6 +112,17 @@ const slots = [0, 1, 2, 3].map((offset) => {
     </div>
   </section>
 </BaseLayout>
+
+<script>
+  // Each logo box starts a little later than the one on its left, by a random amount
+  // (always less than one logo in total), so the boxes roll at different moments
+  // and neighbouring boxes never show the same logo.
+  let shift = Math.random() * 0.2;
+  document.querySelectorAll<HTMLElement>(".slot").forEach((slot) => {
+    slot.style.setProperty("--shift", shift.toFixed(3));
+    shift += 0.12 + Math.random() * 0.13;
+  });
+</script>
 
 <style>
   /* ---------- shared ---------- */
@@ -324,7 +338,9 @@ const slots = [0, 1, 2, 3].map((offset) => {
     list-style: none;
     margin: 0;
     padding: 0;
-    animation: ticker-up 20s linear infinite;
+    animation: ticker-up var(--loop-time, 20s) linear infinite;
+    /* negative delay = start part-way through, so the 4 boxes roll at different moments */
+    animation-delay: calc(var(--shift, 0) * var(--item-time, 5s) * -1);
   }
   .ticker-item {
     height: 120px;

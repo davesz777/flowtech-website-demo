@@ -10,7 +10,7 @@ export const home = {
     description:
       'Élő közvetítés, rendezvénytechnika és videógyártás Budapesten. Az első promóvideótól az aftermovie-ig: egy csapat, egy FLOW.',
     heroPlaceholder: '[Teljes szélességű showreel videó vagy fotó<br>némítva, ismétlődve, valódi eseményekről]',
-    heroLead: 'Az első promóvideótól az élő közvetítésen és a rendezvénytechnikán át az aftermovie-ig. Egy csapat, egy <em>FLOW</em>.',
+    heroLead: 'Az első promóvideótól az élő közvetítésen és a rendezvénytechnikán át az aftermovie-ig.<br /><span class="nowrap">Egy csapat, egy <em>FLOW</em>.</span>',
     timelineHeading: 'Egy esemény. Egy csapat. Az elejétől a végéig.',
     steps: [
       { label: '01 · Előtte', title: 'Promó', text: 'Beharangozó videók, meghívók és közösségimédia-tartalmak, hogy már az esemény előtt beszéljenek róla.' },
