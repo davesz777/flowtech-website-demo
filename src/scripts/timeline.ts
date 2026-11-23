@@ -54,10 +54,14 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
 
   /* ---------- where is the timeline? ---------- */
   // distance (px) of the timeline's centre below the middle of the screen
-  const offsetFromMiddle = () => {
-    const box = list.getBoundingClientRect();
-    return box.top + box.height / 2 - window.innerHeight / 2;
+  // (measured from the layout, so fade-in animations moving it slightly don't count)
+  const pageTop = (el: HTMLElement) => {
+    let y = 0;
+    for (let n: HTMLElement | null = el; n; n = n.offsetParent as HTMLElement | null) y += n.offsetTop;
+    return y;
   };
+  const offsetFromMiddle = () =>
+    pageTop(list) + list.offsetHeight / 2 - window.scrollY - window.innerHeight / 2;
   const parkAtMiddle = () => {
     const d = offsetFromMiddle();
     if (Math.abs(d) > 0.5) window.scrollTo({ top: window.scrollY + d, behavior: 'instant' });
@@ -74,44 +78,58 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
   };
 
   /* ---------- desktop: hold the page while the dot travels ---------- */
-  // Would this scroll movement (dy > 0 = down) run into / stay at the hold point?
-  const shouldHold = (dy: number) => {
-    if (phone.matches || dy === 0) return false;
-    const d = offsetFromMiddle();
-    const now = performance.now();
-    if (dy > 0) {
-      const crossing = d >= -1 && d - dy <= 1; // reaching or parked at the middle
-      if (!crossing) return false;
-      return current < last || now - lastStepAt < HOLD_MS;
-    }
-    const crossing = d <= 1 && d - dy >= -1;
-    if (!crossing) return false;
-    return current > 0 || now - lastStepAt < HOLD_MS;
+  // held = the page is stopped with the timeline in the middle of the screen
+  let held = false;
+  let prevD = offsetFromMiddle();
+
+  const hold = () => {
+    held = true;
+    pending = 0;
+    lastStepAt = performance.now(); // the dot first waits on its point
+    parkAtMiddle();
+    prevD = 0;
+  };
+  const release = () => {
+    held = false;
+    pending = 0;
+    prevD = 0;
   };
 
-  const handleHeld = (dy: number) => {
+  /* A scroll gesture (dy > 0 = down). Returns true if it was used to move the dot
+     (so the page must not scroll), false to let the page scroll normally. */
+  const gesture = (dy: number): boolean => {
+    if (phone.matches || dy === 0) return false;
     const now = performance.now();
-    // just arriving: stop the page exactly here, the dot waits on its point
-    if (Math.abs(offsetFromMiddle()) > 0.5) {
-      parkAtMiddle();
-      pending = 0;
-      lastStepAt = now;
-      return;
+    if (!held) {
+      // about to run into the middle? stop exactly there
+      const d = offsetFromMiddle();
+      const downInto = dy > 0 && d > 0.5 && d - dy <= 0.5 && current < last;
+      const upInto = dy < 0 && d < -0.5 && d - dy >= -0.5 && current > 0;
+      if (downInto || upInto) {
+        hold();
+        return true;
+      }
+      return false;
     }
-    // still gliding (or trackpad momentum): ignore, so one flick = one step
+    // held: wait while the dot is still gliding (also swallows trackpad momentum)
     if (now - lastStepAt < STEP_EVERY_MS) {
       pending = 0;
-      return;
+      return true;
+    }
+    const dir = dy > 0 ? 1 : -1;
+    const atEnd = dir > 0 ? current >= last : current <= 0;
+    if (atEnd) {
+      // last point reached: after a short pause the page may move on
+      if (now - lastStepAt < HOLD_MS) return true;
+      release();
+      return false;
     }
     pending += dy;
-    if (Math.abs(pending) < WHEEL_THRESHOLD) return;
-    const dir = pending > 0 ? 1 : -1;
+    if (Math.abs(pending) < WHEEL_THRESHOLD) return true;
     pending = 0;
-    const next = Math.min(Math.max(current + dir, 0), last);
-    if (next !== current) {
-      lastStepAt = now;
-      goTo(next);
-    }
+    lastStepAt = now;
+    goTo(current + dir);
+    return true;
   };
 
   // mouse wheel & trackpad
@@ -120,12 +138,7 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     (e) => {
       if (e.ctrlKey) return; // pinch-zoom
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      if (!shouldHold(dy)) {
-        pending = 0;
-        return;
-      }
-      e.preventDefault();
-      handleHeld(dy);
+      if (gesture(dy)) e.preventDefault();
     },
     { passive: false },
   );
@@ -133,14 +146,13 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
   // keyboard (only when not typing in a field)
   const keySteps: Record<string, number> = { ArrowDown: 1, PageDown: 1, ' ': 1, ArrowUp: -1, PageUp: -1 };
   window.addEventListener('keydown', (e) => {
-    const dir = keySteps[e.key];
+    let dir = keySteps[e.key];
     if (!dir || e.altKey || e.ctrlKey || e.metaKey) return;
     if ((e.target as HTMLElement).closest?.('input, textarea, select, button, [contenteditable]')) return;
-    const dy = (e.key === ' ' && e.shiftKey ? -1 : dir) * 60;
-    if (!shouldHold(dy)) return;
-    e.preventDefault();
-    pending = dy > 0 ? WHEEL_THRESHOLD : -WHEEL_THRESHOLD;
-    handleHeld(0);
+    if (e.key === ' ' && e.shiftKey) dir = -1;
+    // a key press counts as a full step
+    const dy = dir * Math.max(WHEEL_THRESHOLD, Math.abs(offsetFromMiddle()) + 1);
+    if (gesture(dy)) e.preventDefault();
   });
 
   // touch screens wider than a phone (e.g. tablets in landscape)
@@ -153,22 +165,31 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
       const y = e.touches[0].clientY;
       const dy = touchY - y;
       touchY = y;
-      if (!shouldHold(dy)) return;
-      e.preventDefault();
-      handleHeld(dy);
+      if (gesture(dy)) e.preventDefault();
     },
     { passive: false },
   );
 
-  /* ---------- plain scrolling (scrollbar, links, phones) ---------- */
+  /* ---------- every scroll (also smooth-scroll animations, scrollbar, links) ---------- */
   let ticking = false;
   const onScroll = () => {
     ticking = false;
     if (phone.matches) return goTo(phonePick());
     const d = offsetFromMiddle();
-    // timeline still below the middle → first step; already above it → last step
-    if (d > 1) goTo(0);
-    else if (d < -1) goTo(last);
+    if (held) {
+      // a smooth-scroll animation still running? pull the page back to the middle
+      if (Math.abs(d) > 0.5) parkAtMiddle();
+      return;
+    }
+    // ran into / past the middle without a gesture we could stop in time
+    // (e.g. a fast smooth-scroll): go back to the middle and hold
+    const crossedDown = prevD > 0.5 && d <= 0.5 && current < last;
+    const crossedUp = prevD < -0.5 && d >= -0.5 && current > 0;
+    if (crossedDown || crossedUp) return hold();
+    prevD = d;
+    // timeline below the middle → first step; above it → last step
+    if (d > 0.5) goTo(0);
+    else if (d < -0.5) goTo(last);
   };
   window.addEventListener(
     'scroll',
@@ -185,6 +206,7 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
       const keep = current;
       current = -1;
       goTo(Math.max(keep, 0), true);
+      if (held) parkAtMiddle();
     }),
   );
 
