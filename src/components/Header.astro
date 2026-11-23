@@ -1,0 +1,250 @@
+---
+/*
+  Site header: logo, main menu, HU/EN switch and the "Request a quote" button.
+  Below 1024px the menu and language switch fold into a ☰ panel.
+*/
+import Logo from './Logo.astro';
+import { path, type Lang, type PageKey } from '../i18n/routes';
+import { t } from '../i18n/ui';
+
+interface Props {
+  lang: Lang;
+  page: PageKey;
+}
+
+const { lang, page } = Astro.props;
+const s = t(lang);
+const other: Lang = lang === 'hu' ? 'en' : 'hu';
+const navItems = (['home', 'about', 'services', 'references', 'contact'] as const).map((key) => ({
+  key,
+  href: path(key, lang),
+  label: s.nav[key],
+  current: key === page,
+}));
+---
+
+<header class="site-header">
+  <div class="container bar">
+    <a href={path('home', lang)} class="brand" aria-label={s.homeLink}>
+      <Logo height={19} />
+    </a>
+
+    <button
+      class="menu-toggle"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-menu"
+      data-label-open={s.menuOpen}
+      data-label-close={s.menuClose}
+      aria-label={s.menuOpen}
+    >
+      <span class="menu-toggle-text">{s.menu}</span>
+      <span class="burger" aria-hidden="true"><span></span><span></span></span>
+    </button>
+
+    <div class="menu" id="site-menu">
+      <nav aria-label={s.mainMenu} class="nav">
+        {navItems.map((item) => (
+          <a href={item.href} aria-current={item.current ? 'page' : undefined}>{item.label}</a>
+        ))}
+      </nav>
+
+      <div class="actions">
+        <span class="lang-switch" role="group" aria-label={s.languageSwitch}>
+          {lang === 'hu' ? (
+            <>
+              <span class="lang-current" aria-current="true">HU</span>
+              <span aria-hidden="true">/</span>
+              <a href={path(page, other)} lang="en" hreflang="en">EN</a>
+            </>
+          ) : (
+            <>
+              <a href={path(page, other)} lang="hu" hreflang="hu">HU</a>
+              <span aria-hidden="true">/</span>
+              <span class="lang-current" aria-current="true">EN</span>
+            </>
+          )}
+        </span>
+        <a href={path('contact', lang)} class="btn-primary quote">{s.requestQuote}</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<script>
+  // Opens/closes the mobile menu. Escape closes it and returns focus to the button.
+  const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = document.getElementById('site-menu');
+  if (toggle && menu) {
+    const setOpen = (open: boolean) => {
+      toggle.setAttribute('aria-expanded', String(open));
+      toggle.setAttribute('aria-label', (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '');
+      menu.classList.toggle('is-open', open);
+      document.documentElement.classList.toggle('menu-open', open);
+    };
+    toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && menu.classList.contains('is-open')) {
+        setOpen(false);
+        toggle.focus();
+      }
+    });
+    window.matchMedia('(min-width: 1024px)').addEventListener('change', (e) => {
+      if (e.matches) setOpen(false);
+    });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: relative;
+    z-index: 20;
+    background: var(--ink);
+    border-bottom: 1px solid var(--line);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    min-height: 85px;
+  }
+  .brand {
+    display: inline-flex;
+    padding-block: 8px;
+  }
+  .menu {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    gap: 20px;
+  }
+  .nav {
+    display: flex;
+    gap: 28px;
+    font-size: 15px;
+    margin-inline: auto;
+  }
+  .nav a {
+    text-decoration: none;
+    padding-block: 6px;
+  }
+  .nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-decoration-color: var(--signal-red);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 6px;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+  .lang-switch {
+    display: inline-flex;
+    gap: 4px;
+    font-size: 14px;
+    color: var(--steel);
+  }
+  .lang-switch a {
+    color: var(--steel);
+    text-decoration: none;
+    padding: 4px;
+    margin: -4px;
+  }
+  .lang-switch a:hover {
+    color: var(--white);
+  }
+  .lang-current {
+    color: var(--white);
+    font-weight: 500;
+  }
+
+  /* ---- Menu button (mobile only) ---- */
+  .menu-toggle {
+    display: none;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 0 12px;
+    margin-right: -12px;
+    background: none;
+    border: 0;
+    color: var(--white);
+    font: 500 15px var(--font-body);
+    cursor: pointer;
+  }
+  .burger {
+    display: grid;
+    gap: 6px;
+    width: 22px;
+  }
+  .burger span {
+    display: block;
+    height: 2px;
+    background: currentColor;
+    border-radius: 1px;
+    transition: transform 200ms var(--ease-out);
+  }
+  .menu-toggle[aria-expanded='true'] .burger span:first-child {
+    transform: translateY(4px) rotate(45deg);
+  }
+  .menu-toggle[aria-expanded='true'] .burger span:last-child {
+    transform: translateY(-4px) rotate(-45deg);
+  }
+
+  @media (max-width: 1023px) {
+    .bar {
+      min-height: 72px;
+    }
+    .menu-toggle {
+      display: inline-flex;
+    }
+    .menu {
+      display: none;
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      justify-content: flex-start;
+      height: calc(100dvh - 72px);
+      overflow-y: auto;
+      padding: 8px var(--gutter) 28px;
+      background: var(--ink);
+    }
+    :global(html.menu-open) {
+      overflow: hidden;
+    }
+    .menu.is-open {
+      display: flex;
+    }
+    .nav {
+      flex-direction: column;
+      gap: 0;
+      margin: 0;
+      font-size: 20px;
+      font-family: var(--font-heading);
+    }
+    .nav a {
+      padding-block: 14px;
+      border-bottom: 1px solid var(--line);
+    }
+    .nav a[aria-current='page'] {
+      text-decoration: none;
+      color: var(--white);
+      box-shadow: inset 3px 0 0 var(--signal-red);
+      padding-left: 14px;
+    }
+    .actions {
+      justify-content: space-between;
+      padding-top: 24px;
+    }
+    .lang-switch {
+      font-size: 16px;
+    }
+  }
+</style>

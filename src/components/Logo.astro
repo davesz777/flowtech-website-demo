@@ -1,0 +1,37 @@
+---
+/*
+  Logo: the outlined FLOWtech wordmark, inlined so the red tally dot can pulse.
+  `height` sets the size; the width follows automatically.
+*/
+import white from '../../public/brand/flowtech-logo-white.svg?raw';
+import black from '../../public/brand/flowtech-logo-black.svg?raw';
+
+interface Props {
+  variant?: 'white' | 'black';
+  height?: number;
+}
+
+const { variant = 'white', height = 19 } = Astro.props;
+
+const svg = (variant === 'white' ? white : black)
+  // decorative here: the surrounding link carries the accessible name
+  .replace(/<title[^>]*>.*?<\/title>\s*/, '')
+  .replace(' role="img" aria-labelledby="t"', ' aria-hidden="true" focusable="false"')
+  .replace(/ width="[^"]*" height="[^"]*"/, ` height="${height}"`)
+  .replace('<circle', '<circle class="logo-dot"');
+---
+
+<span class="logo" set:html={svg} />
+
+<style>
+  .logo {
+    display: inline-flex;
+    line-height: 0;
+  }
+  .logo :global(svg) {
+    width: auto;
+  }
+  .logo :global(.logo-dot) {
+    animation: tally-pulse 2.4s ease-in-out infinite;
+  }
+</style>

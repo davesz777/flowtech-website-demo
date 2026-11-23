@@ -5,6 +5,8 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   // TODO: set to the final address once the domain is decided (needed for hreflang + sitemap).
   site: 'https://flowtech.com',
+  trailingSlash: 'always',
+  devToolbar: { enabled: false },
   i18n: {
     defaultLocale: 'hu',
     locales: ['hu', 'en'],

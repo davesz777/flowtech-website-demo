@@ -1,0 +1,145 @@
+---
+/*
+  Site footer: logo + catchphrase | "Tell us about your event" | email.
+  Below: Privacy Policy and Legal Notice on the left, Instagram and LinkedIn on the right.
+*/
+import Logo from './Logo.astro';
+import { path, type Lang } from '../i18n/routes';
+import { t } from '../i18n/ui';
+import { site } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const s = t(lang);
+---
+
+<footer class="site-footer">
+  <div class="container top">
+    <div class="brand-col">
+      <a href={path('home', lang)} aria-label={s.homeLink} class="brand">
+        <Logo height={20} />
+      </a>
+      <span class="catchphrase">Events in one <em>FLOW</em></span>
+    </div>
+    <div class="cta-col">
+      <a href={path('contact', lang)} class="btn-primary cta">{s.footerCta}</a>
+    </div>
+    <div class="mail-col">
+      <a href={`mailto:${site.email}`} class="mail">{site.email}</a>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <div class="container bottom-row">
+      <div class="links">
+        <a href={path('privacy', lang)}>{s.privacy}</a>
+        <a href={path('legal', lang)}>{s.legal}</a>
+      </div>
+      <div class="links social">
+        <a href={site.social.instagram}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"></rect><circle cx="12" cy="12" r="4"></circle><circle cx="17.5" cy="6.5" r=".8" fill="currentColor"></circle></svg>
+          Instagram
+        </a>
+        <a href={site.social.linkedin}>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="3" y="3" width="18" height="18" rx="3"></rect><path d="M8 10.5V16M8 7.5v.01M12 16v-3.2a2.3 2.3 0 0 1 4.6 0V16M12 10.5V16"></path></svg>
+          LinkedIn
+        </a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    background: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .top {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+    align-items: center;
+    padding-block: 56px 40px;
+  }
+  .brand-col {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  .brand {
+    display: inline-flex;
+    padding-block: 4px;
+  }
+  .catchphrase {
+    font-size: 14px;
+    color: var(--steel);
+  }
+  .catchphrase em {
+    color: var(--white);
+  }
+  .cta-col {
+    display: flex;
+    justify-content: center;
+  }
+  .cta {
+    font-size: 17px;
+    padding: 15px 28px;
+  }
+  .mail-col {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .mail {
+    font-size: 17px;
+    text-decoration: none;
+    border-bottom: 1px solid #44474d;
+    padding-bottom: 2px;
+  }
+  .bottom {
+    border-top: 1px solid var(--line);
+  }
+  .bottom-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding-block: 20px;
+    font-size: 14px;
+  }
+  .links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 24px;
+  }
+  .social {
+    gap: 20px;
+  }
+  .links a {
+    color: var(--steel);
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 32px;
+  }
+  .links a:hover {
+    color: var(--white);
+  }
+
+  @media (max-width: 860px) {
+    .top {
+      grid-template-columns: 1fr;
+      justify-items: start;
+      gap: 28px;
+    }
+    .cta-col,
+    .mail-col {
+      justify-content: flex-start;
+    }
+  }
+</style>
