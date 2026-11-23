@@ -1,0 +1,13 @@
+# Build output and installed packages (regenerated automatically)
+dist/
+.astro/
+node_modules/
+
+# macOS / external-drive junk files
+._*
+.DS_Store
+
+# Local secrets and logs
+.env
+.env.*
+npm-debug.log*

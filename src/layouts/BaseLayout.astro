@@ -1,0 +1,46 @@
+---
+/*
+  BaseLayout: the HTML "frame" every page sits in.
+  It sets the language, title, description and loads fonts + global styles.
+  Header and footer will be added here in step 5.
+*/
+
+// Fonts are self-hosted (no Google request). latin + latin-ext covers Hungarian ő ű Ő Ű.
+import '@fontsource/inter/latin-400.css';
+import '@fontsource/inter/latin-ext-400.css';
+import '@fontsource/inter/latin-500.css';
+import '@fontsource/inter/latin-ext-500.css';
+import '@fontsource/space-grotesk/latin-400.css';
+import '@fontsource/space-grotesk/latin-ext-400.css';
+import '@fontsource/space-grotesk/latin-500.css';
+import '@fontsource/space-grotesk/latin-ext-500.css';
+import '@fontsource/space-grotesk/latin-700.css';
+import '@fontsource/space-grotesk/latin-ext-700.css';
+import '@fontsource/sora/latin-300.css';
+import '@fontsource/sora/latin-ext-300.css';
+import '@fontsource/sora/latin-700.css';
+import '@fontsource/sora/latin-ext-700.css';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description: string;
+  lang?: 'hu' | 'en';
+}
+
+const { title, description, lang = 'hu' } = Astro.props;
+---
+
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#0E0F11" />
+  </head>
+  <body>
+    <slot />
+  </body>
+</html>
