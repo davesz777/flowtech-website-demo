@@ -1,0 +1,418 @@
+---
+/*
+  Home page (used by both / and /en/).
+  Sections: hero · 3-step timeline · services cards · "Trusted by" logo ticker.
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceIcon from '../ServiceIcon.astro';
+import { home } from '../../content/home';
+import { showreel, clientLogos } from '../../content/media';
+import { path, type Lang } from '../../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = home[lang];
+const servicesPath = path('services', lang);
+
+// "Trusted by": 4 slots. Each slot starts at a different logo and loops through all of them.
+const logos = clientLogos.length
+  ? clientLogos
+  : [1, 2, 3, 4].map((n) => ({ name: c.logoPlaceholder(n), src: '' }));
+const slots = [0, 1, 2, 3].map((offset) => {
+  const rotated = logos.map((_, i) => logos[(i + offset) % logos.length]);
+  return [...rotated, ...rotated]; // doubled so the upward scroll loops seamlessly
+});
+---
+
+<BaseLayout lang={lang} page="home" title={c.title} description={c.description}>
+  <!-- ===== Hero ===== -->
+  <section class="hero">
+    <div class="hero-media">
+      {showreel.video ? (
+        <video autoplay muted loop playsinline preload="metadata" poster={showreel.poster ?? undefined} aria-hidden="true">
+          <source src={showreel.video} type="video/mp4" />
+        </video>
+      ) : showreel.poster ? (
+        <img src={showreel.poster} alt="" />
+      ) : (
+        <p class="hero-placeholder" set:html={c.heroPlaceholder} />
+      )}
+    </div>
+    <div class="hero-shade"></div>
+    <span class="live-badge"><span class="tally-dot"></span>LIVE</span>
+
+    <div class="container hero-content">
+      <h1 lang="en" class="hero-title">
+        <span>Events</span>
+        <span>in one</span>
+        <span class="hero-flow"><span class="tally-dot hero-dot" aria-hidden="true"></span><em class="flow-word">FLOW</em></span>
+      </h1>
+      <p class="hero-lead" set:html={c.heroLead} />
+    </div>
+  </section>
+
+  <!-- ===== Timeline: before · during · after ===== -->
+  <section class="paper">
+    <div class="container section-pad">
+      <p class="eyebrow eyebrow-paper" lang="en">Events in one <em>FLOW</em></p>
+      <h2 class="h2 timeline-heading">{c.timelineHeading}</h2>
+      <ol class="timeline">
+        {c.steps.map((step, i) => (
+          <li class:list={['step', { active: i === 1 }]}>
+            {i === 1 && <span class="timeline-dot" aria-hidden="true"></span>}
+            <p class="step-label">{step.label}</p>
+            <h3 class="h3">{step.title}</h3>
+            <p class="step-text">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- ===== Services ===== -->
+  <section class="container section-pad">
+    <h2 class="h2 services-heading">{c.servicesHeading}</h2>
+    <div class="cards">
+      {c.services.map((s) => (
+        <article class="card">
+          <ServiceIcon name={s.id} />
+          <h3 class="h3">{s.title}</h3>
+          <p class="card-text">{s.text}</p>
+          <a href={`${servicesPath}#${s.id}`} class="card-link">
+            {c.details}<span class="sr-only"> – {s.title}</span>
+          </a>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <!-- ===== Trusted by ===== -->
+  <section class="clients" aria-label={c.clientsLabel}>
+    <div class="container clients-inner">
+      <p class="eyebrow clients-label">{c.trustedBy}</p>
+      <div class="slots">
+        {slots.map((items, i) => (
+          <div class="slot" aria-hidden={i > 0 ? 'true' : undefined}>
+            <ul class="ticker">
+              {items.map((logo, j) => (
+                <li class="ticker-item" aria-hidden={j >= logos.length ? 'true' : undefined}>
+                  {logo.src ? <img src={logo.src} alt={logo.name} loading="lazy" /> : <span>{logo.name}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- shared ---------- */
+  .section-pad {
+    padding-block: 112px;
+  }
+  .h2 {
+    font-weight: 700;
+    font-size: clamp(32px, 4vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+  }
+  .h3 {
+    font-weight: 700;
+    font-size: 26px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------- hero ---------- */
+  .hero {
+    position: relative;
+    min-height: 780px;
+    display: flex;
+    align-items: center;
+    background: var(--graphite);
+    overflow: hidden;
+  }
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 8%;
+    background: var(--graphite-2);
+  }
+  .hero-media video,
+  .hero-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    object-fit: cover;
+  }
+  .hero-placeholder {
+    color: var(--placeholder-text);
+    font-size: 15px;
+    text-align: right;
+  }
+  .hero-shade {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 15, 17, 0.35);
+  }
+  .live-badge {
+    position: absolute;
+    top: 28px;
+    right: 32px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(14, 15, 17, 0.8);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+  }
+  .live-badge .tally-dot {
+    width: 8px;
+    height: 8px;
+  }
+  .hero-content {
+    position: relative;
+    width: 100%;
+    padding-block: 120px;
+  }
+  .hero-title {
+    font-weight: 400;
+    font-size: clamp(64px, 9.5vw, 144px);
+    line-height: 0.94;
+    letter-spacing: -0.035em;
+  }
+  .hero-title > span {
+    display: block;
+  }
+  .hero-title > .hero-flow {
+    display: flex;
+    align-items: center;
+    gap: 0.14em;
+  }
+  .hero-dot {
+    width: 0.2em;
+    height: 0.2em;
+    flex-shrink: 0;
+  }
+  .hero-lead {
+    margin-top: 36px;
+    max-width: 560px;
+    font-size: 20px;
+    line-height: 1.55;
+    color: var(--hero-text);
+  }
+
+  /* ---------- timeline ---------- */
+  .paper {
+    background: var(--paper);
+    color: var(--text-on-paper);
+  }
+  .eyebrow-paper {
+    color: var(--label-on-paper);
+    margin-bottom: 12px;
+  }
+  .timeline-heading {
+    max-width: 760px;
+    margin-bottom: 56px;
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 2px solid var(--ink);
+  }
+  .step {
+    position: relative;
+    padding: 28px 32px 0 0;
+  }
+  .timeline-dot {
+    position: absolute;
+    top: -8px;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--signal-red);
+  }
+  .step-label {
+    margin-bottom: 16px;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: 15px;
+    color: var(--label-on-paper);
+  }
+  .step.active .step-label {
+    color: var(--red-on-paper);
+  }
+  .step .h3 {
+    margin-bottom: 10px;
+  }
+  .step-text {
+    color: var(--muted-on-paper);
+  }
+
+  /* ---------- services ---------- */
+  .services-heading {
+    margin-bottom: 48px;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 32px;
+    background: var(--graphite);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    transition: border-color 200ms ease, background-color 200ms ease;
+  }
+  .card:hover {
+    border-color: #3a3c41;
+    background: #1a1b1f;
+  }
+  .card-text {
+    color: var(--silver);
+  }
+  .card-link {
+    margin-top: auto;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* ---------- trusted by ---------- */
+  .clients {
+    border-top: 1px solid var(--line);
+  }
+  .clients-inner {
+    padding-block: 72px 96px;
+  }
+  .clients-label {
+    margin-bottom: 28px;
+    text-align: center;
+  }
+  .slots {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .slot {
+    height: 120px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+  }
+  .ticker {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    animation: ticker-up 20s linear infinite;
+  }
+  .ticker-item {
+    height: 120px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    color: var(--steel);
+    font-size: 15px;
+    text-align: center;
+  }
+  .ticker-item img {
+    max-height: 56px;
+    max-width: 80%;
+    width: auto;
+    object-fit: contain;
+  }
+  @keyframes ticker-up {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-50%);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      animation: none;
+    }
+  }
+
+  /* ---------- tablet & phone ---------- */
+  @media (max-width: 860px) {
+    .section-pad {
+      padding-block: 80px;
+    }
+    .hero {
+      min-height: min(720px, 88svh);
+    }
+    .hero-content {
+      padding-block: 96px 72px;
+    }
+    .hero-media {
+      align-items: flex-end;
+      padding: 0 var(--gutter) 24px;
+    }
+    .hero-placeholder {
+      font-size: 13px;
+    }
+    .live-badge {
+      top: 20px;
+      right: var(--gutter);
+    }
+    .hero-lead {
+      font-size: 18px;
+    }
+    /* timeline becomes a vertical line on the left */
+    .timeline {
+      grid-template-columns: 1fr;
+      gap: 40px;
+      border-top: 0;
+      border-left: 2px solid var(--ink);
+    }
+    .step {
+      padding: 0 0 0 28px;
+    }
+    .timeline-dot {
+      top: 2px;
+      left: -8px;
+    }
+    .slots {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .slot,
+    .ticker-item {
+      height: 100px;
+    }
+    .clients-inner {
+      padding-block: 56px 72px;
+    }
+  }
+  @media (max-width: 480px) {
+    .cards {
+      grid-template-columns: 1fr;
+    }
+    .card {
+      padding: 28px 24px;
+    }
+  }
+</style>
