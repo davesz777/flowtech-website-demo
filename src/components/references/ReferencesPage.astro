@@ -1,0 +1,312 @@
+---
+/*
+  References page (used by /referenciak/ and /en/references/).
+  Intro · featured project · project grid · client quote.
+  All content lives in src/content/references.ts.
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { referencesPage, featured, projects, quote } from '../../content/references';
+import type { Lang } from '../../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = referencesPage[lang];
+const f = featured[lang];
+const q = quote[lang];
+---
+
+<BaseLayout lang={lang} page="references" title={c.title} description={c.description}>
+  <!-- ===== Intro ===== -->
+  <section class="container intro">
+    <p class="eyebrow eyebrow-dot intro-eyebrow">{c.eyebrow}</p>
+    <h1 class="intro-title">{c.heading}</h1>
+    <p class="intro-lead">{c.lead}</p>
+  </section>
+
+  <!-- ===== Featured project ===== -->
+  <section class="container featured-wrap" aria-labelledby="featured-title">
+    <article class="featured">
+      <div class="featured-media">
+        {featured.image ? <img src={featured.image} alt={f.name} /> : <p class="placeholder">{c.featuredMedia}</p>}
+        <span class="badge">{c.featuredBadge}</span>
+      </div>
+      <div class="featured-text">
+        <p class="meta">{f.meta}</p>
+        <h2 id="featured-title" class="featured-title">{f.name}</h2>
+        <p class="featured-desc">{f.text}</p>
+        <a href={featured.url ?? '#'} class="featured-link">{c.watch}</a>
+      </div>
+    </article>
+  </section>
+
+  <!-- ===== Project grid ===== -->
+  <section class="container projects-wrap" aria-label={c.projectsLabel}>
+    <ul class="projects">
+      {projects.map((p) => {
+        const t = p[lang];
+        const inner = (
+          <Fragment>
+            <span class="card-media">
+              {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" /> : c.projectPhoto}
+            </span>
+            <span class="meta">{t.meta}</span>
+            <h3 class="card-name">{t.name}</h3>
+          </Fragment>
+        );
+        return (
+          <li>
+            {p.url ? (
+              <a href={p.url} class="card card-link">{inner}</a>
+            ) : (
+              <div class="card">{inner}</div>
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  </section>
+
+  <!-- ===== Client quote ===== -->
+  <section class="theme-paper">
+    <figure class="container quote">
+      <blockquote class="quote-text">
+        <p>„{q.text}”</p>
+      </blockquote>
+      <figcaption class="quote-by">
+        <span class="quote-name">{q.name}</span>
+        <span class="quote-role">{q.role}</span>
+      </figcaption>
+    </figure>
+  </section>
+</BaseLayout>
+
+<style>
+  /* ---------- intro ---------- */
+  .intro {
+    padding-block: 96px 56px;
+  }
+  .intro-eyebrow {
+    margin-bottom: 20px;
+  }
+  .intro-title {
+    max-width: 900px;
+    font-weight: 700;
+    font-size: clamp(44px, 6vw, 84px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .intro-lead {
+    margin-top: 24px;
+    max-width: 620px;
+    font-size: 19px;
+    color: var(--silver);
+  }
+
+  /* shared small grey label (client · type) */
+  .meta {
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+
+  /* ---------- featured ---------- */
+  .featured-wrap {
+    padding-bottom: 96px;
+  }
+  .featured {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: center;
+    padding: 24px;
+    background: var(--graphite);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+  }
+  .featured-media {
+    flex: 3 1 520px;
+    min-width: 0;
+    position: relative;
+    aspect-ratio: 16 / 9;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius-md);
+    background: var(--graphite-2);
+    overflow: hidden;
+  }
+  .featured-media img,
+  .card-media img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .placeholder {
+    padding: 16px;
+    font-size: 15px;
+    text-align: center;
+    color: var(--steel);
+  }
+  .badge {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: var(--signal-red);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .featured-text {
+    flex: 2 1 320px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 8px 16px 8px 0;
+  }
+  .featured-title {
+    font-weight: 700;
+    font-size: 34px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .featured-desc {
+    color: var(--silver);
+  }
+  .featured-link {
+    align-self: flex-start;
+    font-weight: 500;
+    text-decoration: none;
+  }
+
+  /* ---------- project grid ---------- */
+  .projects-wrap {
+    padding-bottom: 112px;
+  }
+  .projects {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+    gap: 40px 24px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    text-decoration: none;
+  }
+  .card-media {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-md);
+    background: var(--graphite);
+    color: var(--steel);
+    font-size: 14px;
+    overflow: hidden;
+    transition: border-color 200ms ease;
+  }
+  .card-name {
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.3;
+  }
+  .card-link:hover .card-media {
+    border-color: var(--steel);
+  }
+  .card-link:hover .card-name {
+    color: var(--link-hover);
+  }
+
+  /* ---------- quote ---------- */
+  .quote {
+    margin: 0 auto;
+    padding-block: 96px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 48px;
+    align-items: center;
+  }
+  .quote-text {
+    flex: 2 1 560px;
+    min-width: 0;
+    margin: 0;
+    font-family: var(--font-heading);
+    font-weight: 500;
+    font-size: clamp(24px, 2.6vw, 34px);
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+  .quote-by {
+    flex: 1 1 240px;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .quote-name {
+    font-weight: 500;
+  }
+  .quote-role {
+    font-size: 15px;
+    color: var(--label-on-paper);
+  }
+
+  /* ---------- tablet & phone ---------- */
+  @media (max-width: 860px) {
+    .intro {
+      padding-block: 64px 40px;
+    }
+    .intro-lead {
+      font-size: 18px;
+    }
+    .featured-wrap {
+      padding-bottom: 72px;
+    }
+    .featured {
+      gap: 24px;
+      padding: 16px;
+    }
+    .featured-text {
+      padding: 0 8px 12px;
+    }
+    .featured-title {
+      font-size: 28px;
+    }
+    .projects-wrap {
+      padding-bottom: 80px;
+    }
+    .quote {
+      padding-block: 72px;
+      gap: 24px;
+    }
+  }
+  /* below ~720px the 320px minimum would force one column anyway;
+     make sure it never overflows on small phones */
+  @media (max-width: 720px) {
+    .projects {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .featured-media,
+    .featured-text,
+    .quote-text,
+    .quote-by {
+      flex-basis: 100%;
+    }
+  }
+</style>

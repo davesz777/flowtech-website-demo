@@ -106,7 +106,8 @@ a:hover {
 
 /* ---- Reusable helpers ---- */
 .container {
-  max-width: var(--container);
+  /* 1240px of content, with the side padding outside it (as in the design) */
+  max-width: calc(var(--container) + 2 * var(--gutter));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
