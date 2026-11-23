@@ -185,15 +185,46 @@ a:hover {
 /* "html" makes these win over a component's own transition; the classes are removed afterwards */
 html .reveal {
   opacity: 0;
-  transform: translateY(24px);
+  transform: translateY(40px);
   transition:
-    opacity 550ms var(--ease-out),
-    transform 550ms var(--ease-out);
+    opacity 900ms var(--ease-out),
+    transform 900ms var(--ease-out);
 }
 html .reveal.is-visible {
   opacity: 1;
   transform: none;
 }
+
+/* Timeline dot that snaps from step to step (src/scripts/timeline.ts).
+   The slight overshoot in the curve gives the "magnet" snap. */
+.travel-dot {
+  transition: transform 700ms cubic-bezier(0.34, 1.35, 0.64, 1);
+  will-change: transform;
+}
+
+/* Page opening: the top section (hero / intro) fades up line by line.
+   Pure CSS, so it starts with the first paint and never blinks.
+   An element with data-stagger animates its children one by one instead of itself.
+   --d = order (each step waits 140ms); set inline to fine-tune. */
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+main > section:first-of-type .container > :not([data-stagger]),
+main > section:first-of-type [data-stagger] > * {
+  animation: hero-in 1100ms var(--ease-out) both;
+  animation-delay: calc(100ms + var(--d, 0) * 140ms);
+}
+main > section:first-of-type .container > :nth-child(2) { --d: 1; }
+main > section:first-of-type .container > :nth-child(3) { --d: 2; }
+main > section:first-of-type .container > :nth-child(4) { --d: 3; }
+main > section:first-of-type .container > :nth-child(5) { --d: 4; }
 
 /* Visitors who prefer less motion get none of the decorative animation */
 @media (prefers-reduced-motion: reduce) {
@@ -206,6 +237,9 @@ html .reveal.is-visible {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  main > section:first-of-type * {
+    animation-delay: 0s !important;
   }
 }
 

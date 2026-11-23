@@ -48,12 +48,12 @@ const slots = [0, 1, 2, 3].map((offset) => {
     <span class="live-badge"><span class="tally-dot"></span>LIVE</span>
 
     <div class="container hero-content">
-      <h1 lang="en" class="hero-title">
+      <h1 lang="en" class="hero-title" data-stagger>
         <span>Events</span>
-        <span>in one</span>
-        <span class="hero-flow"><span class="tally-dot hero-dot" aria-hidden="true"></span><em class="flow-word">FLOW</em></span>
+        <span style="--d: 1">in one</span>
+        <span class="hero-flow" style="--d: 2"><span class="tally-dot hero-dot" aria-hidden="true"></span><em class="flow-word">FLOW</em></span>
       </h1>
-      <p class="hero-lead" set:html={c.heroLead} />
+      <p class="hero-lead" style="--d: 3" set:html={c.heroLead} />
     </div>
   </section>
 
@@ -65,7 +65,7 @@ const slots = [0, 1, 2, 3].map((offset) => {
       <ol class="timeline">
         {c.steps.map((step, i) => (
           <li class:list={['step', { active: i === 1 }]}>
-            {i === 1 && <span class="timeline-dot" aria-hidden="true"></span>}
+            {i === 1 && <span class="timeline-dot travel-dot" aria-hidden="true"></span>}
             <p class="step-label">{step.label}</p>
             <h3 class="h3">{step.title}</h3>
             <p class="step-text">{step.text}</p>
@@ -123,51 +123,11 @@ const slots = [0, 1, 2, 3].map((offset) => {
     shift += 0.12 + Math.random() * 0.13;
   });
 
-  /* Timeline: the red dot travels along the line as you scroll (BRAND.md §7).
-     Without JavaScript, or with reduced motion, it stays on step 2 as in the design. */
+  /* Timeline: the red dot jumps from step to step as you scroll (src/scripts/timeline.ts) */
+  import { initTimeline } from "../../scripts/timeline";
   const timeline = document.querySelector<HTMLElement>(".timeline");
-  const dot = timeline?.querySelector<HTMLElement>(".timeline-dot");
-  if (timeline && dot && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    const steps = [...timeline.querySelectorAll<HTMLElement>(".step")];
-    timeline.append(dot); // move the dot from step 2 onto the line itself
-    timeline.classList.add("moving");
-    const phoneLayout = window.matchMedia("(max-width: 860px)");
-    let ticking = false;
-
-    const update = () => {
-      ticking = false;
-      const box = timeline.getBoundingClientRect();
-      const vh = window.innerHeight;
-      const vertical = phoneLayout.matches; // the line is vertical under 860px
-      let pos: number; // px along the line
-      if (vertical) {
-        // phones: the dot sits level with the middle of the screen
-        pos = Math.min(Math.max(vh * 0.55 - box.top, 0), box.height - 14);
-        dot.style.transform = `translateY(${pos}px)`;
-      } else {
-        // desktop: start when the line is low on screen, reach the end when it is a third from the top
-        const p = Math.min(Math.max((vh * 0.85 - box.top) / (vh * 0.5), 0), 1);
-        pos = p * (box.width - 14);
-        dot.style.transform = `translateX(${pos}px)`;
-      }
-      // the step the dot has reached turns red
-      let active = 0;
-      steps.forEach((s, i) => {
-        const start = vertical ? s.offsetTop : s.offsetLeft;
-        if (pos + 7 >= start) active = i;
-      });
-      steps.forEach((s, i) => s.classList.toggle("active", i === active));
-    };
-    const onScroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-  }
+  const timelineDot = timeline?.querySelector<HTMLElement>(".timeline-dot");
+  if (timeline && timelineDot) initTimeline(timeline, timelineDot);
 </script>
 
 <style>
@@ -313,11 +273,9 @@ const slots = [0, 1, 2, 3].map((offset) => {
     background: var(--signal-red);
   }
   /* travelling dot (set up by the script below) */
-  .timeline.moving .timeline-dot {
+  .timeline-moving .timeline-dot {
     top: -8px;
     left: 0;
-    transition: transform 120ms linear;
-    will-change: transform;
   }
   .step-label {
     transition: color 250ms ease;
@@ -470,8 +428,8 @@ const slots = [0, 1, 2, 3].map((offset) => {
       top: 2px;
       left: -8px;
     }
-    .timeline.moving .timeline-dot {
-      top: 0;
+    .timeline-moving .timeline-dot {
+      top: 2px;
       left: -8px;
     }
     .slots {

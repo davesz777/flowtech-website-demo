@@ -25,7 +25,7 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
         .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
         .forEach((entry) => {
           const el = entry.target as HTMLElement;
-          el.style.transitionDelay = `${Math.min(batch, 4) * 90}ms`;
+          el.style.transitionDelay = `${Math.min(batch, 4) * 140}ms`;
           batch++;
           el.classList.add('is-visible');
           observer.unobserve(el);
@@ -39,11 +39,13 @@ if (!reducedMotion && 'IntersectionObserver' in window) {
           el.addEventListener('transitionend', done);
         });
     },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0 },
+    { rootMargin: '0px 0px -12% 0px', threshold: 0 },
   );
 
   candidates.forEach((el) => {
-    // already on screen when the page opens → leave it alone (no blink)
+    // the top section has its own opening animation (global.css), and anything
+    // already on screen when the page opens is left alone (no blink)
+    if (el.closest('main > section:first-of-type')) return;
     if (el.getBoundingClientRect().top < fold) return;
     el.classList.add('reveal');
     observer.observe(el);

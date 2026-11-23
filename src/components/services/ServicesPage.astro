@@ -9,6 +9,7 @@ import EventTypes from '../EventTypes.astro';
 import { services } from '../../content/services';
 import { photos } from '../../content/media';
 import { path, type Lang } from '../../i18n/routes';
+import { t } from '../../i18n/ui';
 
 interface Props {
   lang: Lang;
@@ -86,13 +87,13 @@ const w = c.weddings;
     dotFeature={3}
   >
     <div slot="footer" class="weddings-footer">
-      <a href="https://veronafilm.hu" class="partner" rel="noopener">
+      <a href="https://veronafilm.hu" class="partner" target="_blank" rel="noopener noreferrer">
         <span class="partner-text">
           <span class="partner-eyebrow">{w.partnerEyebrow}</span>
           <span class="partner-name">{w.partnerName}</span>
           <span class="partner-desc">{w.partnerText}</span>
         </span>
-        <span class="partner-link">{w.partnerLink}</span>
+        <span class="partner-link">{w.partnerLink}<span class="sr-only"> {t(lang).newTab}</span></span>
       </a>
       <div class="weddings-buttons">
         <a href={contact} class="btn-primary btn-lg">{w.book}</a>

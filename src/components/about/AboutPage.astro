@@ -44,6 +44,7 @@ const highlight = 2; // "Live event" step is marked in red
         {c.steps.map((step, i) => (
           <li class:list={['step', { active: i === highlight }]}>
             <span class="step-dot" aria-hidden="true"></span>
+            {i === highlight && <span class="travel-dot" aria-hidden="true"></span>}
             <p class="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
             <h3>{step.title}</h3>
             <p class="step-text">{step.text}</p>
@@ -56,6 +57,14 @@ const highlight = 2; // "Live event" step is marked in red
   <!-- ===== Event types ===== -->
   <EventTypes lang={lang} divider={false} />
 </BaseLayout>
+
+<script>
+  /* The red dot jumps from step to step as you scroll (src/scripts/timeline.ts) */
+  import { initTimeline } from '../../scripts/timeline';
+  const workflow = document.querySelector<HTMLElement>('.workflow');
+  const dot = workflow?.querySelector<HTMLElement>('.travel-dot');
+  if (workflow && dot) initTimeline(workflow, dot);
+</script>
 
 <style>
   /* ---------- intro ---------- */
@@ -103,6 +112,7 @@ const highlight = 2; // "Live event" step is marked in red
     margin-bottom: 64px;
   }
   .workflow {
+    position: relative;
     list-style: none;
     margin: 0;
     padding: 0;
@@ -139,8 +149,22 @@ const highlight = 2; // "Live event" step is marked in red
   .step-text {
     color: var(--muted-on-paper);
   }
+  /* the red dot that travels along the line (sits on the active step) */
+  .travel-dot {
+    position: absolute;
+    z-index: 1;
+    top: -8px;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: var(--signal-red);
+  }
   .step.active .step-dot {
     background: var(--signal-red);
+  }
+  .step-number {
+    transition: color 300ms ease;
   }
   .step.active .step-number {
     color: var(--signal-red);
@@ -175,7 +199,8 @@ const highlight = 2; // "Live event" step is marked in red
     .step {
       padding: 0 0 0 28px;
     }
-    .step-dot {
+    .step-dot,
+    .travel-dot {
       top: 12px;
       left: -8px;
     }

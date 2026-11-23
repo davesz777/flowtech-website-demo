@@ -24,6 +24,7 @@ export const ui = {
     privacy: 'Adatvédelmi tájékoztató',
     legal: 'Impresszum',
     skipToContent: 'Ugrás a tartalomra',
+    newTab: '(új lapon nyílik meg)',
   },
   en: {
     nav: {
@@ -44,6 +45,7 @@ export const ui = {
     privacy: 'Privacy Policy',
     legal: 'Legal Notice',
     skipToContent: 'Skip to content',
+    newTab: '(opens in a new tab)',
   },
 } as const satisfies Record<Lang, unknown>;
 
