@@ -122,6 +122,52 @@ const slots = [0, 1, 2, 3].map((offset) => {
     slot.style.setProperty("--shift", shift.toFixed(3));
     shift += 0.12 + Math.random() * 0.13;
   });
+
+  /* Timeline: the red dot travels along the line as you scroll (BRAND.md §7).
+     Without JavaScript, or with reduced motion, it stays on step 2 as in the design. */
+  const timeline = document.querySelector<HTMLElement>(".timeline");
+  const dot = timeline?.querySelector<HTMLElement>(".timeline-dot");
+  if (timeline && dot && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const steps = [...timeline.querySelectorAll<HTMLElement>(".step")];
+    timeline.append(dot); // move the dot from step 2 onto the line itself
+    timeline.classList.add("moving");
+    const phoneLayout = window.matchMedia("(max-width: 860px)");
+    let ticking = false;
+
+    const update = () => {
+      ticking = false;
+      const box = timeline.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const vertical = phoneLayout.matches; // the line is vertical under 860px
+      let pos: number; // px along the line
+      if (vertical) {
+        // phones: the dot sits level with the middle of the screen
+        pos = Math.min(Math.max(vh * 0.55 - box.top, 0), box.height - 14);
+        dot.style.transform = `translateY(${pos}px)`;
+      } else {
+        // desktop: start when the line is low on screen, reach the end when it is a third from the top
+        const p = Math.min(Math.max((vh * 0.85 - box.top) / (vh * 0.5), 0), 1);
+        pos = p * (box.width - 14);
+        dot.style.transform = `translateX(${pos}px)`;
+      }
+      // the step the dot has reached turns red
+      let active = 0;
+      steps.forEach((s, i) => {
+        const start = vertical ? s.offsetTop : s.offsetLeft;
+        if (pos + 7 >= start) active = i;
+      });
+      steps.forEach((s, i) => s.classList.toggle("active", i === active));
+    };
+    const onScroll = () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(update);
+      }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    update();
+  }
 </script>
 
 <style>
@@ -243,6 +289,9 @@ const slots = [0, 1, 2, 3].map((offset) => {
     margin-bottom: 56px;
   }
   .timeline {
+    position: relative;
+  }
+  .timeline {
     list-style: none;
     margin: 0;
     padding: 0;
@@ -262,6 +311,16 @@ const slots = [0, 1, 2, 3].map((offset) => {
     height: 14px;
     border-radius: 50%;
     background: var(--signal-red);
+  }
+  /* travelling dot (set up by the script below) */
+  .timeline.moving .timeline-dot {
+    top: -8px;
+    left: 0;
+    transition: transform 120ms linear;
+    will-change: transform;
+  }
+  .step-label {
+    transition: color 250ms ease;
   }
   .step-label {
     margin-bottom: 16px;
@@ -409,6 +468,10 @@ const slots = [0, 1, 2, 3].map((offset) => {
     }
     .timeline-dot {
       top: 2px;
+      left: -8px;
+    }
+    .timeline.moving .timeline-dot {
+      top: 0;
       left: -8px;
     }
     .slots {

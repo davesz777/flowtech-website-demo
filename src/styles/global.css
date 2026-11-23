@@ -181,6 +181,20 @@ a:hover {
   }
 }
 
+/* Fade-up on scroll (added by src/scripts/reveal.ts) */
+/* "html" makes these win over a component's own transition; the classes are removed afterwards */
+html .reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 550ms var(--ease-out),
+    transform 550ms var(--ease-out);
+}
+html .reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
 /* Visitors who prefer less motion get none of the decorative animation */
 @media (prefers-reduced-motion: reduce) {
   html {

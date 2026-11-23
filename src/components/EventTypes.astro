@@ -26,19 +26,19 @@ const c = eventTypes[lang];
       <p class="intro-lead">{c.lead}</p>
     </div>
 
-    <ul class="grid">
+    <ul class="grid" data-no-reveal>
       {c.items.map((item) => (
-        <li class="tile">
+        <li data-reveal class="tile">
           <h3>{item.title}</h3>
           <p>{item.text}</p>
         </li>
       ))}
-      <li class="tile tile-weddings">
+      <li data-reveal class="tile tile-weddings">
         <h3>{c.weddings.title}</h3>
         <p>{c.weddings.text}</p>
         <a href={`${path('services', lang)}#weddings`} class="tile-button">{c.weddings.link}</a>
       </li>
-      <li class="tile tile-more">
+      <li data-reveal class="tile tile-more">
         <h3>{c.more.title}</h3>
         <p>{c.more.text}</p>
         <a href={path('contact', lang)} class="tile-link">{c.more.link}</a>

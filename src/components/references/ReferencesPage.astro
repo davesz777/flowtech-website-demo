@@ -44,7 +44,7 @@ const q = quote[lang];
 
   <!-- ===== Project grid ===== -->
   <section class="container projects-wrap" aria-label={c.projectsLabel}>
-    <ul class="projects">
+    <ul class="projects" data-no-reveal>
       {projects.map((p) => {
         const t = p[lang];
         const inner = (
@@ -57,7 +57,7 @@ const q = quote[lang];
           </Fragment>
         );
         return (
-          <li>
+          <li data-reveal>
             {p.url ? (
               <a href={p.url} class="card card-link">{inner}</a>
             ) : (
