@@ -40,6 +40,15 @@
   /* ---- Motion (BRAND.md §7) ---- */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --fade-duration: 500ms;
+
+  /* Height of the sticky header (see Header.astro) */
+  --header-h: 86px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --header-h: 73px;
+  }
 }
 
 @media (max-width: 640px) {
@@ -58,6 +67,8 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  /* links to a section (#…) stop below the sticky header */
+  scroll-padding-top: calc(var(--header-h) + 16px);
 }
 
 body {
@@ -195,11 +206,24 @@ html .reveal.is-visible {
   transform: none;
 }
 
-/* Timeline dot that snaps from step to step (src/scripts/timeline.ts).
-   The slight overshoot in the curve gives the "magnet" snap. */
+/* Timeline dot that glides from step to step (src/scripts/timeline.ts).
+   Plain ease-out, no bounce: it "sticks" to each point like a magnet. */
 .travel-dot {
-  transition: transform 700ms cubic-bezier(0.34, 1.35, 0.64, 1);
+  transition: transform 600ms cubic-bezier(0.22, 1, 0.36, 1);
   will-change: transform;
+}
+
+/* Pinned timeline sections (desktop): the section stays on screen, filling it,
+   while scrolling moves the dot; the wrapper's height is set by the script. */
+.pin-wrap.is-pinned > section {
+  position: sticky;
+  top: var(--header-h);
+  min-height: calc(100vh - var(--header-h));
+  display: flex;
+  align-items: center;
+}
+.pin-wrap.is-pinned > section > .container {
+  width: 100%;
 }
 
 /* Page opening: the top section (hero / intro) fades up line by line.
@@ -217,14 +241,19 @@ html .reveal.is-visible {
   }
 }
 main > section:first-of-type .container > :not([data-stagger]),
+main > section.container:first-of-type > :not([data-stagger]),
 main > section:first-of-type [data-stagger] > * {
   animation: hero-in 1100ms var(--ease-out) both;
   animation-delay: calc(100ms + var(--d, 0) * 140ms);
 }
-main > section:first-of-type .container > :nth-child(2) { --d: 1; }
-main > section:first-of-type .container > :nth-child(3) { --d: 2; }
-main > section:first-of-type .container > :nth-child(4) { --d: 3; }
-main > section:first-of-type .container > :nth-child(5) { --d: 4; }
+main > section:first-of-type .container > :nth-child(2),
+main > section.container:first-of-type > :nth-child(2) { --d: 1; }
+main > section:first-of-type .container > :nth-child(3),
+main > section.container:first-of-type > :nth-child(3) { --d: 2; }
+main > section:first-of-type .container > :nth-child(4),
+main > section.container:first-of-type > :nth-child(4) { --d: 3; }
+main > section:first-of-type .container > :nth-child(5),
+main > section.container:first-of-type > :nth-child(5) { --d: 4; }
 
 /* Visitors who prefer less motion get none of the decorative animation */
 @media (prefers-reduced-motion: reduce) {

@@ -36,23 +36,25 @@ const highlight = 2; // "Live event" step is marked in red
   </section>
 
   <!-- ===== Workflow ===== -->
-  <section class="theme-paper">
-    <div class="container section-pad">
-      <p class="eyebrow workflow-eyebrow">{c.workflowEyebrow}</p>
-      <h2 class="h2 workflow-heading">{c.workflowHeading}</h2>
-      <ol class="workflow">
-        {c.steps.map((step, i) => (
-          <li class:list={['step', { active: i === highlight }]}>
-            <span class="step-dot" aria-hidden="true"></span>
-            {i === highlight && <span class="travel-dot" aria-hidden="true"></span>}
-            <p class="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
-            <h3>{step.title}</h3>
-            <p class="step-text">{step.text}</p>
-          </li>
-        ))}
-      </ol>
-    </div>
-  </section>
+  <div class="pin-wrap theme-paper">
+    <section class="theme-paper">
+      <div class="container section-pad">
+        <p class="eyebrow workflow-eyebrow">{c.workflowEyebrow}</p>
+        <h2 class="h2 workflow-heading">{c.workflowHeading}</h2>
+        <ol class="workflow">
+          {c.steps.map((step, i) => (
+            <li class:list={['step', { active: i === highlight }]}>
+              <span class="step-dot" aria-hidden="true"></span>
+              {i === highlight && <span class="travel-dot" aria-hidden="true"></span>}
+              <p class="step-number" aria-hidden="true">{String(i + 1).padStart(2, '0')}</p>
+              <h3>{step.title}</h3>
+              <p class="step-text">{step.text}</p>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  </div>
 
   <!-- ===== Event types ===== -->
   <EventTypes lang={lang} divider={false} />
@@ -159,6 +161,10 @@ const highlight = 2; // "Live event" step is marked in red
     height: 14px;
     border-radius: 50%;
     background: var(--signal-red);
+  }
+  /* while the red dot travels, the step points stay black (the red dot covers them) */
+  .timeline-moving .step.active .step-dot {
+    background: var(--ink);
   }
   .step.active .step-dot {
     background: var(--signal-red);

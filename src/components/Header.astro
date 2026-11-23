@@ -72,6 +72,12 @@ const navItems = (['home', 'about', 'services', 'references', 'contact'] as cons
 </header>
 
 <script>
+  // Header turns see-through once the page has scrolled behind it.
+  const header = document.querySelector<HTMLElement>('.site-header');
+  const updateHeader = () => header?.classList.toggle('is-scrolled', window.scrollY > 8);
+  window.addEventListener('scroll', updateHeader, { passive: true });
+  updateHeader();
+
   // Opens/closes the mobile menu. Escape closes it and returns focus to the button.
   const toggle = document.querySelector<HTMLButtonElement>('.menu-toggle');
   const menu = document.getElementById('site-menu');
@@ -96,11 +102,24 @@ const navItems = (['home', 'about', 'services', 'references', 'contact'] as cons
 </script>
 
 <style>
+  /* Stays at the top while scrolling. Once the page scrolls behind it,
+     it turns slightly see-through with a soft blur. */
   .site-header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: 20;
     background: var(--ink);
     border-bottom: 1px solid var(--line);
+    transition: background-color 300ms ease;
+  }
+  .site-header.is-scrolled {
+    background: rgba(14, 15, 17, 0.86);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    backdrop-filter: blur(14px) saturate(140%);
+  }
+  /* solid again while the mobile menu is open */
+  :global(html.menu-open) .site-header {
+    background: var(--ink);
   }
   .bar {
     display: flex;
