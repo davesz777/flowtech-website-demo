@@ -1,0 +1,115 @@
+---
+/*
+  Bottom of each contact form: privacy consent, send button, status message
+  and the "we reply within one working day" note. Also holds the spam trap.
+*/
+import { contact } from '../../content/contact';
+import { path, type Lang } from '../../i18n/routes';
+
+interface Props {
+  lang: Lang;
+  sendLabel: string;
+}
+const { lang, sendLabel } = Astro.props;
+const c = contact[lang];
+---
+
+<!-- Spam trap: hidden from people, bots fill it in and the message is dropped. -->
+<div class="hp" aria-hidden="true">
+  <label>{c.honeypot}<input type="text" name="_gotcha" tabindex="-1" autocomplete="off" /></label>
+</div>
+
+<div class="submit-row">
+  <label class="consent">
+    <input type="checkbox" name="consent" value="yes" required />
+    <span>{c.consentBefore}<a href={path('privacy', lang)}>{c.consentLink}</a>{c.consentAfter}</span>
+  </label>
+  <button type="submit" class="btn-primary submit">{sendLabel}</button>
+</div>
+<p class="status" role="status" aria-live="polite" hidden></p>
+<p class="reply-note"><span class="reply-dot" aria-hidden="true"></span>{c.replyNote}</p>
+
+<style>
+  .hp {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .submit-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 40px;
+    border-top: 1px solid var(--line);
+  }
+  .consent {
+    flex: 1 1 420px;
+    min-width: 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    font-size: 15px;
+    color: var(--silver);
+    cursor: pointer;
+  }
+  .consent input {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    margin: 3px 0 0;
+    accent-color: var(--signal-red);
+  }
+  .submit {
+    padding: 17px 34px;
+    border-radius: 10px;
+    font-size: 18px;
+  }
+  .submit:disabled {
+    opacity: 0.6;
+    cursor: wait;
+  }
+  .status {
+    margin-top: 24px;
+    padding: 16px 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--graphite);
+    color: var(--white);
+  }
+  .status[data-tone='error'] {
+    border-color: var(--signal-red);
+  }
+  .status[data-tone='ok'] {
+    border-color: #3a8f5c;
+  }
+  .reply-note {
+    margin-top: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 15px;
+    color: var(--steel);
+  }
+  .reply-dot {
+    flex-shrink: 0;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--signal-red);
+  }
+  @media (max-width: 560px) {
+    .submit {
+      width: 100%;
+    }
+    .reply-note {
+      align-items: flex-start;
+    }
+    .reply-dot {
+      margin-top: 8px;
+    }
+  }
+</style>

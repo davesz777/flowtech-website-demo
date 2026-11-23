@@ -1,0 +1,530 @@
+---
+/*
+  Contact page (used by /kapcsolat/ and /en/contact/).
+  Intro · General / Detailed switch · the two request forms.
+  Opening the page with #detailed-request selects the detailed form.
+  Copy: src/content/contact.ts · Form service URL: src/config/site.ts (formEndpoint).
+*/
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ServiceIcon from '../ServiceIcon.astro';
+import FormStep from './FormStep.astro';
+import ChipGroup from './ChipGroup.astro';
+import FormFooter from './FormFooter.astro';
+import { contact, type ServiceId } from '../../content/contact';
+import { site } from '../../config/site';
+import type { Lang } from '../../i18n/routes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const c = contact[lang];
+const serviceIds: ServiceId[] = ['live-streaming', 'event-av', 'video-production'];
+---
+
+<BaseLayout lang={lang} page="contact" title={c.title} description={c.description}>
+  <!-- ===== Intro ===== -->
+  <section class="container intro">
+    <p class="eyebrow eyebrow-dot intro-eyebrow">{c.eyebrow}</p>
+    <div class="intro-row">
+      <h1 class="intro-title">{c.heading}</h1>
+      <div class="intro-contact">
+        <a href={`mailto:${site.email}`} class="intro-email">{site.email}</a>
+        <a href={site.phoneHref} class="intro-phone">{site.phone}</a>
+        <span class="intro-location">{c.location}</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== Switch ===== -->
+  <section id="detailed-request" class="container switch-wrap">
+    <div class="switch" role="group" aria-label={c.switchLabel}>
+      <button type="button" class="switch-btn" data-mode="general" aria-pressed="true" aria-controls="form-general">
+        <span class="switch-title">{c.general.title}</span>
+        <span class="switch-text">{c.general.text}</span>
+      </button>
+      <button type="button" class="switch-btn" data-mode="detailed" aria-pressed="false" aria-controls="form-detailed">
+        <span class="switch-title">{c.detailed.title}</span>
+        <span class="switch-text">{c.detailed.text}</span>
+      </button>
+    </div>
+  </section>
+
+  <section class="container forms" data-endpoint={site.formEndpoint ?? ''} data-email={site.email}>
+    <!-- ===== General form ===== -->
+    <form id="form-general" class="request-form" method="post" action={site.formEndpoint ?? undefined} aria-label={c.general.title} data-sending={c.sending} data-sent={c.sent} data-error={c.error} data-not-connected={c.notConnected}>
+      <input type="hidden" name="request_type" value={c.general.title} />
+      <input type="hidden" name="language" value={lang} />
+
+      <FormStep number={1} title={c.details.title} text={c.details.text}>
+        <label class="field">{c.name}<input type="text" name="name" autocomplete="name" placeholder={c.namePh} required /></label>
+        <label class="field">{c.email}<input type="email" name="email" autocomplete="email" placeholder={c.emailPh} required /></label>
+        <label class="field full">{c.company}<input type="text" name="company" autocomplete="organization" placeholder={c.companyPh} /></label>
+      </FormStep>
+
+      <FormStep number={2} title={c.generalEvent.title} text={c.generalEvent.text}>
+        <label class="field">{c.date}<input type="date" name="date" /></label>
+        <label class="field">{c.generalLocation}<input type="text" name="location" placeholder={c.locationPh} /></label>
+        <label class="field full">{c.message}<textarea name="message" rows="6" placeholder={c.messagePh}></textarea></label>
+      </FormStep>
+
+      <FormFooter lang={lang} sendLabel={c.sendGeneral} />
+    </form>
+
+    <!-- ===== Detailed form ===== -->
+    <form id="form-detailed" class="request-form" method="post" action={site.formEndpoint ?? undefined} aria-label={c.detailed.title} data-sending={c.sending} data-sent={c.sent} data-error={c.error} data-not-connected={c.notConnected}>
+      <input type="hidden" name="request_type" value={c.detailed.title} />
+      <input type="hidden" name="language" value={lang} />
+
+      <FormStep number={1} title={c.details.title} text={c.details.text}>
+        <label class="field">{c.name}<input type="text" name="name" autocomplete="name" placeholder={c.namePh} required /></label>
+        <label class="field">{c.company}<input type="text" name="company" autocomplete="organization" placeholder={c.companyPh} /></label>
+        <label class="field">{c.email}<input type="email" name="email" autocomplete="email" placeholder={c.emailPh} required /></label>
+        <label class="field">{c.phone}<input type="tel" name="phone" autocomplete="tel" placeholder={c.phonePh} /></label>
+      </FormStep>
+
+      <FormStep number={2} title={c.event.title} text={c.event.text}>
+        <label class="field">{c.eventType}
+          <select name="event_type">{c.eventTypes.map((o) => <option>{o}</option>)}</select>
+        </label>
+        <label class="field">{c.date}<input type="date" name="date" /></label>
+        <label class="field">{c.detailedLocation}<input type="text" name="location" placeholder={c.locationPh} /></label>
+        <label class="field">{c.inOut}
+          <select name="indoor_outdoor">{c.inOutOptions.map((o) => <option>{o}</option>)}</select>
+        </label>
+        <label class="field full">{c.duration}<input type="text" name="duration" placeholder={c.durationPh} /></label>
+      </FormStep>
+
+      <FormStep number={3} title={c.services.title} text={c.services.text}>
+        <div class="tiles">
+          {serviceIds.map((id) => (
+            <button type="button" class="tile" data-service={id} aria-pressed="true">
+              <ServiceIcon name={id} size={24} />
+              <span class="tile-name">{c.serviceNames[id]}</span>
+              <span class="tile-state" aria-hidden="true">
+                <span class="on">● {c.selected}</span>
+                <span class="off">○ {c.notSelected}</span>
+              </span>
+              <input type="hidden" name="services" value={c.serviceNames[id]} />
+            </button>
+          ))}
+        </div>
+      </FormStep>
+
+      <FormStep number={4} title={c.tech.title} text={c.tech.text} layout="stack" class="tech-step">
+        <p class="no-service" hidden>{c.noService}</p>
+
+        <div class="tech-block" data-service="live-streaming" role="group" aria-labelledby={`tech-live-${lang}`}>
+          <h3 class="tech-title" id={`tech-live-${lang}`}><ServiceIcon name="live-streaming" size={24} />{c.serviceNames['live-streaming']}</h3>
+          <label class="field">{c.live.cameras}
+            <select name="live_cameras">{c.live.camerasOptions.map((o) => <option>{o}</option>)}</select>
+          </label>
+          <label class="field">{c.live.internet}
+            <select name="live_internet">{c.live.internetOptions.map((o) => <option>{o}</option>)}</select>
+          </label>
+          <ChipGroup legend={c.live.cameraTypes} name="live_camera_types" options={c.live.cameraTypesOptions} />
+          <ChipGroup legend={c.live.where} name="live_where" options={c.live.whereOptions} />
+          <ChipGroup legend={c.live.streamOrRec} name="live_stream_or_recording" options={c.live.streamOrRecOptions} type="radio" checked={0} />
+          <ChipGroup legend={c.live.graphics} name="live_graphics" options={c.live.graphicsOptions} />
+        </div>
+
+        <div class="tech-block" data-service="event-av" role="group" aria-labelledby={`tech-av-${lang}`}>
+          <h3 class="tech-title" id={`tech-av-${lang}`}><ServiceIcon name="event-av" size={24} />{c.serviceNames['event-av']}</h3>
+          <label class="field">{c.av.rooms}<input type="number" name="av_rooms" placeholder="1" min="1" inputmode="numeric" /></label>
+          <span class="spacer" aria-hidden="true"></span>
+          <ChipGroup legend={c.av.displays} name="av_displays" options={c.av.displaysOptions} />
+          <ChipGroup legend={c.av.also} name="av_also_needed" options={c.av.alsoOptions} />
+        </div>
+
+        <div class="tech-block" data-service="video-production" role="group" aria-labelledby={`tech-video-${lang}`}>
+          <h3 class="tech-title" id={`tech-video-${lang}`}><ServiceIcon name="video-production" size={24} />{c.serviceNames['video-production']}</h3>
+          <ChipGroup legend={c.video.types} name="video_types" options={c.video.typesOptions} />
+          <label class="field">{c.video.count}<input type="number" name="video_count" placeholder="1" min="1" inputmode="numeric" /></label>
+          <label class="field">{c.video.length}
+            <select name="video_length">{c.video.lengthOptions.map((o) => <option>{o}</option>)}</select>
+          </label>
+          <label class="field">{c.video.deadline}<input type="date" name="video_deadline" /></label>
+          <label class="field">{c.video.example}<input type="url" name="video_example" placeholder="https://" /></label>
+        </div>
+      </FormStep>
+
+      <FormStep number={5} title={c.more.title} text={c.more.text}>
+        <label class="field full">{c.anythingElse}<textarea name="message" rows="5" placeholder={c.anythingElsePh}></textarea></label>
+      </FormStep>
+
+      <FormFooter lang={lang} sendLabel={c.sendDetailed} />
+    </form>
+
+    <!-- Pick the right form before the page is painted (no flash). Without JavaScript both forms stay visible. -->
+    <script is:inline>
+      (function () {
+        var detailed = location.hash === '#detailed-request';
+        document.getElementById(detailed ? 'form-general' : 'form-detailed').hidden = true;
+        document.querySelectorAll('.switch-btn').forEach(function (b) {
+          b.setAttribute('aria-pressed', String((b.dataset.mode === 'detailed') === detailed));
+        });
+      })();
+    </script>
+  </section>
+</BaseLayout>
+
+<script>
+  /* ---------- General / Detailed switch ---------- */
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.switch-btn');
+  const forms = {
+    general: document.getElementById('form-general') as HTMLFormElement,
+    detailed: document.getElementById('form-detailed') as HTMLFormElement,
+  };
+
+  function showMode(mode: 'general' | 'detailed', updateUrl: boolean) {
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mode === mode)));
+    forms.general.hidden = mode !== 'general';
+    forms.detailed.hidden = mode !== 'detailed';
+    if (updateUrl) {
+      const url = mode === 'detailed' ? '#detailed-request' : location.pathname + location.search;
+      history.replaceState(null, '', url);
+    }
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => showMode(b.dataset.mode as 'general' | 'detailed', true)));
+  // e.g. a "Details and packages" link clicked while already on this page
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#detailed-request') showMode('detailed', false);
+  });
+
+  /* ---------- Service tiles → technical questions ---------- */
+  const tiles = document.querySelectorAll<HTMLButtonElement>('.tile');
+  const noService = document.querySelector<HTMLElement>('.no-service');
+
+  function syncServices() {
+    let any = false;
+    tiles.forEach((tile) => {
+      const on = tile.getAttribute('aria-pressed') === 'true';
+      any ||= on;
+      tile.querySelector<HTMLInputElement>('input[type=hidden]')!.disabled = !on;
+      const block = document.querySelector<HTMLElement>(`.tech-block[data-service="${tile.dataset.service}"]`);
+      if (!block) return;
+      block.hidden = !on;
+      // hidden questions are not sent with the form
+      block.querySelectorAll<HTMLInputElement>('input, select, textarea').forEach((el) => (el.disabled = !on));
+    });
+    if (noService) noService.hidden = any;
+  }
+  tiles.forEach((tile) =>
+    tile.addEventListener('click', () => {
+      tile.setAttribute('aria-pressed', String(tile.getAttribute('aria-pressed') !== 'true'));
+      syncServices();
+    }),
+  );
+  syncServices();
+
+  /* ---------- Sending ---------- */
+  const wrap = document.querySelector<HTMLElement>('.forms')!;
+  const endpoint = wrap.dataset.endpoint;
+  const email = wrap.dataset.email!;
+
+  function showStatus(form: HTMLFormElement, tone: 'ok' | 'error' | 'info', text: string, withEmail = false) {
+    const status = form.querySelector<HTMLElement>('.status')!;
+    status.hidden = false;
+    status.dataset.tone = tone;
+    status.textContent = text;
+    if (withEmail) {
+      const a = document.createElement('a');
+      a.href = `mailto:${email}`;
+      a.textContent = email;
+      status.append(' ', a);
+    }
+  }
+
+  Object.values(forms).forEach((form) => {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const data = new FormData(form);
+      // spam trap filled in → quietly pretend it worked
+      if (data.get('_gotcha')) {
+        showStatus(form, 'ok', form.dataset.sent!);
+        return;
+      }
+      if (!endpoint) {
+        showStatus(form, 'info', form.dataset.notConnected!, true);
+        return;
+      }
+      const button = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      const label = button.textContent;
+      button.disabled = true;
+      button.textContent = form.dataset.sending!;
+      try {
+        const res = await fetch(endpoint, { method: 'POST', body: data, headers: { Accept: 'application/json' } });
+        if (!res.ok) throw new Error(String(res.status));
+        form.reset();
+        if (form === forms.detailed) {
+          tiles.forEach((t) => t.setAttribute('aria-pressed', 'true'));
+          syncServices();
+        }
+        showStatus(form, 'ok', form.dataset.sent!);
+      } catch {
+        showStatus(form, 'error', form.dataset.error!, true);
+      } finally {
+        button.disabled = false;
+        button.textContent = label;
+      }
+    });
+  });
+</script>
+
+<style>
+  /* ---------- intro ---------- */
+  .intro {
+    padding-block: 96px 48px;
+  }
+  .intro-eyebrow {
+    margin-bottom: 20px;
+  }
+  .intro-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 40px;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .intro-title {
+    flex: 1 1 560px;
+    min-width: 0;
+    font-weight: 700;
+    font-size: clamp(44px, 6vw, 84px);
+    line-height: 1;
+    letter-spacing: -0.035em;
+  }
+  .intro-contact {
+    flex: 0 1 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    font-size: 16px;
+  }
+  .intro-email {
+    font-size: 20px;
+    text-decoration: none;
+  }
+  .intro-phone {
+    color: var(--silver);
+    text-decoration: none;
+  }
+  .intro-location {
+    color: var(--steel);
+  }
+
+  /* ---------- switch ---------- */
+  .switch-wrap {
+    scroll-margin-top: 24px;
+  }
+  .switch {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #131416;
+  }
+  .switch-btn {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-height: 44px;
+    padding: 22px 26px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    color: var(--white);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 200ms ease, color 200ms ease;
+  }
+  .switch-btn:hover {
+    background: var(--graphite);
+  }
+  .switch-btn[aria-pressed='true'] {
+    background: var(--white);
+    color: var(--ink);
+  }
+  .switch-title {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .switch-text {
+    font-size: 15px;
+    line-height: 1.45;
+    color: var(--steel);
+  }
+  .switch-btn[aria-pressed='true'] .switch-text {
+    color: var(--muted-on-paper);
+  }
+
+  /* ---------- forms ---------- */
+  .forms {
+    position: relative;
+    padding-block: 32px 112px;
+  }
+  .request-form[hidden] {
+    display: none;
+  }
+  /* when JavaScript is off both forms show; keep them apart */
+  .request-form:not([hidden]) + .request-form:not([hidden]) {
+    margin-top: 64px;
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--steel);
+  }
+  .field.full {
+    grid-column: 1 / -1;
+  }
+  .field input,
+  .field select,
+  .field textarea {
+    width: 100%;
+    min-height: 52px;
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--graphite);
+    color: var(--white);
+    font: inherit;
+    font-size: 16px;
+    letter-spacing: normal;
+    text-transform: none;
+    color-scheme: dark;
+    transition: border-color 150ms ease;
+  }
+  .field textarea {
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .field input::placeholder,
+  .field textarea::placeholder {
+    color: var(--placeholder-text);
+  }
+  .field input:hover,
+  .field select:hover,
+  .field textarea:hover {
+    border-color: #44474d;
+  }
+  .field input:focus-visible,
+  .field select:focus-visible,
+  .field textarea:focus-visible {
+    border-color: var(--steel);
+  }
+
+  /* ---------- service tiles ---------- */
+  .tiles {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .tile {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 22px;
+    border: 2px solid var(--line);
+    border-radius: 14px;
+    background: var(--graphite);
+    color: var(--white);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease;
+  }
+  .tile:hover {
+    border-color: #44474d;
+  }
+  .tile[aria-pressed='true'] {
+    border-color: var(--signal-red);
+  }
+  .tile-name {
+    font-family: var(--font-heading);
+    font-weight: 700;
+    font-size: 19px;
+  }
+  .tile-state {
+    font-size: 14px;
+  }
+  .tile-state .off {
+    color: var(--steel);
+  }
+  .tile[aria-pressed='true'] .off,
+  .tile[aria-pressed='false'] .on {
+    display: none;
+  }
+
+  /* ---------- technical blocks ---------- */
+  .tech-block {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr));
+    gap: 24px;
+    padding: 28px;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    background: #131416;
+  }
+  .tech-block[hidden],
+  .no-service[hidden] {
+    display: none;
+  }
+  .tech-title {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 20px;
+  }
+  .no-service {
+    padding: 28px;
+    border: 1px dashed #44474d;
+    border-radius: 16px;
+    color: var(--steel);
+  }
+
+  /* ---------- tablet & phone ---------- */
+  @media (max-width: 860px) {
+    .intro {
+      padding-block: 64px 40px;
+    }
+    .intro-row {
+      gap: 28px;
+    }
+    .forms {
+      padding-bottom: 80px;
+    }
+  }
+  @media (max-width: 640px) {
+    .spacer {
+      display: none;
+    }
+    .switch {
+      grid-template-columns: 1fr;
+    }
+    .switch-btn {
+      padding: 18px 20px;
+    }
+    .switch-title {
+      font-size: 18px;
+    }
+XX      padding: 20px;
+    }
+  }
+</style>
