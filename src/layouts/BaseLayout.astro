@@ -24,7 +24,7 @@ import '../styles/global.css';
 
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
-import { path, type Lang, type PageKey } from '../i18n/routes';
+import { path, withBase, type Lang, type PageKey } from '../i18n/routes';
 import { t } from '../i18n/ui';
 
 interface Props {
@@ -36,7 +36,9 @@ interface Props {
   noindex?: boolean;
 }
 
-const { title, description, lang, page, noindex = false } = Astro.props;
+const { title, description, lang, page } = Astro.props;
+// the online demo is kept out of search engines (DEMO=true in the deploy workflow)
+const noindex = Astro.props.noindex || process.env.DEMO === 'true';
 const abs = (p: string) => new URL(p, Astro.site).href;
 const s = t(lang);
 ---
@@ -54,10 +56,10 @@ const s = t(lang);
     <link rel="alternate" hreflang="en" href={abs(path(page, 'en'))} />
     <link rel="alternate" hreflang="x-default" href={abs(path(page, 'hu'))} />
 
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
-    <link rel="icon" href="/favicon-16.png" sizes="16x16" type="image/png" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" href={withBase('/favicon.svg')} type="image/svg+xml" />
+    <link rel="icon" href={withBase('/favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="icon" href={withBase('/favicon-16.png')} sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <meta name="theme-color" content="#0E0F11" />
 
     <meta property="og:type" content="website" />

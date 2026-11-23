@@ -6,7 +6,7 @@
 */
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { referencesPage, featured, projects, quote } from '../../content/references';
-import type { Lang } from '../../i18n/routes';
+import { withBase, type Lang } from '../../i18n/routes';
 
 interface Props {
   lang: Lang;
@@ -30,14 +30,14 @@ const q = quote[lang];
   <section class="container featured-wrap" aria-labelledby="featured-title">
     <article class="featured">
       <div class="featured-media">
-        {featured.image ? <img src={featured.image} alt={f.name} /> : <p class="placeholder">{c.featuredMedia}</p>}
+        {featured.image ? <img src={withBase(featured.image)} alt={f.name} /> : <p class="placeholder">{c.featuredMedia}</p>}
         <span class="badge">{c.featuredBadge}</span>
       </div>
       <div class="featured-text">
         <p class="meta">{f.meta}</p>
         <h2 id="featured-title" class="featured-title">{f.name}</h2>
         <p class="featured-desc">{f.text}</p>
-        <a href={featured.url ?? '#'} class="featured-link">{c.watch}</a>
+        <a href={featured.url ? withBase(featured.url) : '#'} class="featured-link">{c.watch}</a>
       </div>
     </article>
   </section>
@@ -50,7 +50,7 @@ const q = quote[lang];
         const inner = (
           <Fragment>
             <span class="card-media">
-              {p.image ? <img src={p.image} alt="" loading="lazy" decoding="async" /> : c.projectPhoto}
+              {p.image ? <img src={withBase(p.image)} alt="" loading="lazy" decoding="async" /> : c.projectPhoto}
             </span>
             <span class="meta">{t.meta}</span>
             <h3 class="card-name">{t.name}</h3>

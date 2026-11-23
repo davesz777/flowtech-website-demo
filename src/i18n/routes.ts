@@ -16,4 +16,9 @@ export const routes = {
 
 export type PageKey = keyof typeof routes;
 
-export const path = (page: PageKey, lang: Lang) => routes[page][lang];
+// When the site lives in a sub-folder (e.g. the GitHub Pages demo at
+// /flowtech-demo/), every address gets that folder in front. Locally it's just "/".
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+export const withBase = (p: string) => (p.startsWith('/') ? base + p : p);
+
+export const path = (page: PageKey, lang: Lang) => withBase(routes[page][lang]);

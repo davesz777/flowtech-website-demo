@@ -7,7 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ServiceIcon from '../ServiceIcon.astro';
 import { home } from '../../content/home';
 import { showreel, clientLogos } from '../../content/media';
-import { path, type Lang } from '../../i18n/routes';
+import { path, withBase, type Lang } from '../../i18n/routes';
 
 interface Props {
   lang: Lang;
@@ -35,11 +35,11 @@ const slots = [0, 1, 2, 3].map((offset) => {
   <section class="hero">
     <div class="hero-media">
       {showreel.video ? (
-        <video autoplay muted loop playsinline preload="metadata" poster={showreel.poster ?? undefined} aria-hidden="true">
-          <source src={showreel.video} type="video/mp4" />
+        <video autoplay muted loop playsinline preload="metadata" poster={showreel.poster ? withBase(showreel.poster) : undefined} aria-hidden="true">
+          <source src={withBase(showreel.video)} type="video/mp4" />
         </video>
       ) : showreel.poster ? (
-        <img src={showreel.poster} alt="" />
+        <img src={withBase(showreel.poster)} alt="" />
       ) : (
         <p class="hero-placeholder" set:html={c.heroPlaceholder} />
       )}
