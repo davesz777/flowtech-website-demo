@@ -27,4 +27,5 @@ export const photos: Record<string, string | null> = {
   servicesEventAv: null, // mixing desk and stage at a conference
   servicesVideo: null, // still from one of our promo videos
   servicesWeddings: null, // outdoor ceremony with discreet sound setup
+  aboutTeam: null, // team photo at a real event
 };

@@ -8,13 +8,15 @@ import { path, type Lang } from '../i18n/routes';
 
 interface Props {
   lang: Lang;
+  /** Thin line above the section (Services). */
+  divider?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, divider = true } = Astro.props;
 const c = eventTypes[lang];
 ---
 
-<div class="event-types-wrap">
+<div class:list={['event-types-wrap', { divider }]}>
   <section class="container section-pad" aria-labelledby="event-types">
     <div class="intro">
       <div>
@@ -46,7 +48,7 @@ const c = eventTypes[lang];
 </div>
 
 <style>
-  .event-types-wrap {
+  .event-types-wrap.divider {
     border-top: 1px solid var(--line);
   }
   .intro {
