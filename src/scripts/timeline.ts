@@ -166,15 +166,34 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     return true;
   };
 
+  // Is this wheel event from a trackpad (or Magic Mouse) rather than a classic
+  // mouse wheel? Mac browsers report trackpad movement with exact pixel deltas
+  // (legacy wheelDeltaY = -3 × deltaY); a mouse wheel moves in coarse notches.
+  const isTrackpad = (e: WheelEvent) => {
+    const legacy = (e as WheelEvent & { wheelDeltaY?: number }).wheelDeltaY;
+    if (legacy) return legacy === -3 * e.deltaY;
+    return e.deltaMode === 0 && Math.abs(e.deltaY) < 50;
+  };
+
   // mouse wheel & trackpad
   window.addEventListener(
     'wheel',
     (e) => {
       if (e.ctrlKey) return; // pinch-zoom
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      if (!gesture(dy)) return;
-      if (e.cancelable) e.preventDefault();
-      else lockBriefly();
+      if (gesture(dy)) {
+        if (e.cancelable) e.preventDefault();
+        else lockBriefly(); // fallback, should rarely happen now
+        return;
+      }
+      // Not used for the dot: the page scrolls on. Trackpad swipes are scrolled
+      // by this script rather than by the browser, 1:1 with the fingers. Once the
+      // browser has scrolled part of a swipe itself, it won't let us stop the rest
+      // when it reaches the timeline (that used to hide the scrollbar / shake).
+      if (!phone.matches && e.cancelable && isTrackpad(e) && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+        e.preventDefault();
+        window.scrollBy({ top: dy, behavior: 'instant' });
+      }
     },
     { passive: false },
   );
