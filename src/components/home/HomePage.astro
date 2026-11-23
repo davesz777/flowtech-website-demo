@@ -58,24 +58,22 @@ const slots = [0, 1, 2, 3].map((offset) => {
   </section>
 
   <!-- ===== Timeline: before · during · after ===== -->
-  <div class="pin-wrap paper">
-    <section class="paper">
-      <div class="container section-pad">
-        <p class="eyebrow eyebrow-paper" lang="en">Events in one <em>FLOW</em></p>
-        <h2 class="h2 timeline-heading">{c.timelineHeading}</h2>
-        <ol class="timeline">
-          {c.steps.map((step, i) => (
-            <li class:list={['step', { active: i === 1 }]}>
-              {i === 1 && <span class="timeline-dot travel-dot" aria-hidden="true"></span>}
-              <p class="step-label">{step.label}</p>
-              <h3 class="h3">{step.title}</h3>
-              <p class="step-text">{step.text}</p>
-            </li>
-          ))}
-        </ol>
-      </div>
-    </section>
-  </div>
+  <section class="paper">
+    <div class="container section-pad">
+      <p class="eyebrow eyebrow-paper" lang="en">Events in one <em>FLOW</em></p>
+      <h2 class="h2 timeline-heading">{c.timelineHeading}</h2>
+      <ol class="timeline">
+        {c.steps.map((step, i) => (
+          <li class:list={['step', { active: i === 1 }]}>
+            {i === 1 && <span class="timeline-dot travel-dot" aria-hidden="true"></span>}
+            <p class="step-label">{step.label}</p>
+            <h3 class="h3">{step.title}</h3>
+            <p class="step-text">{step.text}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
 
   <!-- ===== Services ===== -->
   <section class="container section-pad">

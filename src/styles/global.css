@@ -213,19 +213,6 @@ html .reveal.is-visible {
   will-change: transform;
 }
 
-/* Pinned timeline sections (desktop): the section stays on screen, filling it,
-   while scrolling moves the dot; the wrapper's height is set by the script. */
-.pin-wrap.is-pinned > section {
-  position: sticky;
-  top: var(--header-h);
-  min-height: calc(100vh - var(--header-h));
-  display: flex;
-  align-items: center;
-}
-.pin-wrap.is-pinned > section > .container {
-  width: 100%;
-}
-
 /* Page opening: the top section (hero / intro) fades up line by line.
    Pure CSS, so it starts with the first paint and never blinks.
    An element with data-stagger animates its children one by one instead of itself.
