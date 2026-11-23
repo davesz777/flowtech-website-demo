@@ -190,7 +190,13 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
       // by this script rather than by the browser, 1:1 with the fingers. Once the
       // browser has scrolled part of a swipe itself, it won't let us stop the rest
       // when it reaches the timeline (that used to hide the scrollbar / shake).
-      if (!phone.matches && e.cancelable && isTrackpad(e) && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
+      // At the very top/bottom of the page the browser keeps the swipe, so its
+      // rubber-band bounce still works there.
+      const root = document.documentElement;
+      const atEdge =
+        (dy < 0 && window.scrollY <= 0) ||
+        (dy > 0 && window.scrollY + window.innerHeight >= root.scrollHeight - 1);
+      if (!atEdge && !phone.matches && e.cancelable && isTrackpad(e) && Math.abs(e.deltaY) >= Math.abs(e.deltaX)) {
         e.preventDefault();
         window.scrollBy({ top: dy, behavior: 'instant' });
       }
