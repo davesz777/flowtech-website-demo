@@ -198,3 +198,76 @@ a:hover {
 .nowrap {
   white-space: nowrap;
 }
+
+/* ---- Light (Paper) sections: dark text, dark links ---- */
+.theme-paper {
+  background: var(--paper);
+  color: var(--text-on-paper);
+  --outline: var(--ink);
+}
+.theme-paper a:not(.btn-primary) {
+  color: var(--text-on-paper);
+}
+.theme-paper a:not(.btn-primary):hover {
+  color: var(--red-on-paper);
+}
+
+/* ---- Buttons ---- */
+.btn-lg {
+  font-size: 17px;
+  padding: 12px 22px;
+}
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 12px 22px;
+  border: 1px solid var(--outline, #44474d);
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: inherit;
+  font: 500 17px/1.2 var(--font-body);
+  text-decoration: none;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.btn-outline:hover {
+  border-color: currentColor;
+  background: rgba(255, 255, 255, 0.04);
+  color: inherit;
+}
+.theme-paper .btn-outline:hover {
+  background: rgba(14, 15, 17, 0.05);
+  color: var(--text-on-paper);
+}
+
+/* Eyebrow label with a small red dot in front */
+.eyebrow-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow-dot::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--signal-red);
+  flex-shrink: 0;
+}
+
+/* Section headings used on several pages */
+.h2 {
+  font-weight: 700;
+  font-size: clamp(32px, 4vw, 52px);
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+.section-pad {
+  padding-block: 112px;
+}
+@media (max-width: 860px) {
+  .section-pad {
+    padding-block: 80px;
+  }
+}

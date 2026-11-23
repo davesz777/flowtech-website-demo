@@ -16,3 +16,15 @@ export const showreel: { video: string | null; poster: string | null } = {
  * Example: { name: 'Hagyományok Háza', src: '/media/clients/hagyomanyok-haza.svg' }
  */
 export const clientLogos: { name: string; src: string }[] = [];
+
+/**
+ * Photos for the Services page (and later About/References).
+ * null = show the [bracketed] placeholder. Example: '/media/services/live.jpg'
+ */
+export const photos: Record<string, string | null> = {
+  servicesHero: null, // crew, cameras and LED wall at a real event
+  servicesLive: null, // vision mixer at a live event, LED wall behind
+  servicesEventAv: null, // mixing desk and stage at a conference
+  servicesVideo: null, // still from one of our promo videos
+  servicesWeddings: null, // outdoor ceremony with discreet sound setup
+};

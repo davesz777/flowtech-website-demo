@@ -1,0 +1,82 @@
+---
+/*
+  A photo box with rounded corners. Until a real photo is set in src/content/media.ts,
+  it shows the [bracketed] placeholder text from the design.
+*/
+interface Props {
+  src?: string | null;
+  /** Placeholder text (may contain <br>). Also used as alt text, without the brackets. */
+  placeholder: string;
+  alt?: string;
+  tone?: 'dark' | 'light';
+  live?: boolean;
+  class?: string;
+}
+
+const { src, placeholder, alt, tone = 'dark', live = false, class: className } = Astro.props;
+const altText =
+  alt ??
+  placeholder
+    .replace(/<br\s*\/?>/g, ' ')
+    .replace(/^\[|\]$/g, '')
+    .replace(/^(Fotó|Photo):\s*/i, '');
+---
+
+<div class:list={['media-frame', `tone-${tone}`, className]}>
+  {src ? <img src={src} alt={altText} loading="lazy" decoding="async" /> : <p class="media-placeholder" set:html={placeholder} />}
+  {live && <span class="live-badge"><span class="tally-dot"></span>LIVE</span>}
+</div>
+
+<style>
+  .media-frame {
+    position: relative;
+    aspect-ratio: 4 / 3;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+  }
+  .tone-dark {
+    background: var(--graphite);
+    border: 1px solid var(--line);
+  }
+  .tone-light {
+    background: #e6e5e0;
+  }
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .media-placeholder {
+    font-size: 15px;
+    text-align: center;
+    color: var(--steel);
+  }
+  .tone-light .media-placeholder {
+    color: var(--label-on-paper);
+  }
+  .live-badge {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    border-radius: 6px;
+    background: rgba(14, 15, 17, 0.8);
+    color: var(--white);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+  }
+  .live-badge .tally-dot {
+    width: 8px;
+    height: 8px;
+  }
+</style>
