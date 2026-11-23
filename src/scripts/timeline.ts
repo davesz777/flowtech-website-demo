@@ -19,9 +19,10 @@
   static design.
 */
 const GLIDE_MS = 600; // keep in sync with .travel-dot in global.css
-const STEP_EVERY_MS = 650; // at most one step per this time (absorbs trackpad momentum)
-const HOLD_MS = 700; // after the last step, keep the page still a moment longer
+const STEP_EVERY_MS = 650; // calm scrolling: at most one step per this time
+const FASTEST_STEP_MS = 230; // fast swipes: steps can follow each other this quickly
 const WHEEL_THRESHOLD = 40; // px of wheel/touch movement that counts as one step
+const SPEED_WINDOW_MS = 200; // how far back we look to measure scroll speed
 
 export function initTimeline(list: HTMLElement, dot: HTMLElement) {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -38,6 +39,17 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
   let arriveTimer = 0;
   let lastStepAt = 0;
   let pending = 0; // accumulated wheel/touch movement while the page is held
+  let stepGap = STEP_EVERY_MS; // time between steps, shorter when scrolling fast
+
+  // recent scroll movement, to measure how fast the visitor is scrolling (px per ms)
+  const recent: { t: number; dy: number }[] = [];
+  const speed = (now: number) => {
+    while (recent.length && now - recent[0].t > SPEED_WINDOW_MS) recent.shift();
+    return recent.reduce((sum, r) => sum + Math.abs(r.dy), 0) / SPEED_WINDOW_MS;
+  };
+  // calm scroll (≈ 1 px/ms or less) → 650ms per step; the faster, the quicker (down to 230ms)
+  const gapFor = (v: number) =>
+    Math.round(Math.min(STEP_EVERY_MS, Math.max(FASTEST_STEP_MS, STEP_EVERY_MS / (1 + Math.max(0, v - 1) * 0.6))));
 
   const markActive = (i: number) => steps.forEach((el, n) => el.classList.toggle('active', n === i));
 
@@ -45,11 +57,13 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     if (i === current) return;
     current = i;
     const s = steps[i];
+    const glide = Math.min(GLIDE_MS, stepGap);
+    if (!instant) dot.style.transitionDuration = `${glide}ms`;
     dot.style.transform = phone.matches ? `translateY(${s.offsetTop}px)` : `translateX(${s.offsetLeft}px)`;
     // the label/number turns red when the dot has arrived, not before
     clearTimeout(arriveTimer);
     if (instant) markActive(i);
-    else arriveTimer = window.setTimeout(() => markActive(i), GLIDE_MS * 0.8);
+    else arriveTimer = window.setTimeout(() => markActive(i), glide * 0.8);
   };
 
   /* ---------- where is the timeline? ---------- */
@@ -82,17 +96,23 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
   let held = false;
   let prevD = offsetFromMiddle();
 
+  // While held, the page itself can't scroll (class on <html>, see global.css).
+  // This stops trackpad momentum dead instead of fighting it (no vibration);
+  // the leftover swipe keeps arriving as wheel events and moves the dot instead.
   const hold = () => {
     held = true;
     pending = 0;
+    stepGap = STEP_EVERY_MS;
     lastStepAt = performance.now(); // the dot first waits on its point
     parkAtMiddle();
+    document.documentElement.classList.add('timeline-hold');
     prevD = 0;
   };
   const release = () => {
     held = false;
     pending = 0;
     prevD = 0;
+    document.documentElement.classList.remove('timeline-hold');
   };
 
   /* A scroll gesture (dy > 0 = down). Returns true if it was used to move the dot
@@ -111,8 +131,10 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
       }
       return false;
     }
-    // held: wait while the dot is still gliding (also swallows trackpad momentum)
-    if (now - lastStepAt < STEP_EVERY_MS) {
+    // held: the faster the scrolling, the sooner the next step may follow
+    recent.push({ t: now, dy });
+    const gap = gapFor(speed(now));
+    if (now - lastStepAt < Math.min(stepGap, gap)) {
       pending = 0;
       return true;
     }
@@ -120,13 +142,13 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     const atEnd = dir > 0 ? current >= last : current <= 0;
     if (atEnd) {
       // last point reached: after a short pause the page may move on
-      if (now - lastStepAt < HOLD_MS) return true;
       release();
       return false;
     }
     pending += dy;
     if (Math.abs(pending) < WHEEL_THRESHOLD) return true;
     pending = 0;
+    stepGap = gap;
     lastStepAt = now;
     goTo(current + dir);
     return true;
@@ -138,7 +160,7 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     (e) => {
       if (e.ctrlKey) return; // pinch-zoom
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      if (gesture(dy)) e.preventDefault();
+      if (gesture(dy) && e.cancelable) e.preventDefault();
     },
     { passive: false },
   );
@@ -152,7 +174,7 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     if (e.key === ' ' && e.shiftKey) dir = -1;
     // a key press counts as a full step
     const dy = dir * Math.max(WHEEL_THRESHOLD, Math.abs(offsetFromMiddle()) + 1);
-    if (gesture(dy)) e.preventDefault();
+    if (gesture(dy) && e.cancelable) e.preventDefault();
   });
 
   // touch screens wider than a phone (e.g. tablets in landscape)
@@ -165,7 +187,7 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
       const y = e.touches[0].clientY;
       const dy = touchY - y;
       touchY = y;
-      if (gesture(dy)) e.preventDefault();
+      if (gesture(dy) && e.cancelable) e.preventDefault();
     },
     { passive: false },
   );

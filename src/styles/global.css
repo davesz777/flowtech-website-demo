@@ -213,6 +213,15 @@ html .reveal.is-visible {
   will-change: transform;
 }
 
+/* While the timeline dot is travelling (desktop), the page is held still.
+   scrollbar-gutter keeps the layout from shifting when the scrollbar hides. */
+html {
+  scrollbar-gutter: stable;
+}
+html.timeline-hold {
+  overflow: hidden;
+}
+
 /* Page opening: the top section (hero / intro) fades up line by line.
    Pure CSS, so it starts with the first paint and never blinks.
    An element with data-stagger animates its children one by one instead of itself.
