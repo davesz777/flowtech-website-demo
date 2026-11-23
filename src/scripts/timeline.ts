@@ -20,7 +20,7 @@
 */
 const GLIDE_MS = 600; // keep in sync with .travel-dot in global.css
 const STEP_EVERY_MS = 650; // calm scrolling: at most one step per this time
-const FASTEST_STEP_MS = 230; // fast swipes: steps can follow each other this quickly
+const FASTEST_STEP_MS = 90; // fast swipes: steps can follow each other this quickly
 const WHEEL_THRESHOLD = 40; // px of wheel/touch movement that counts as one step
 const SPEED_WINDOW_MS = 200; // how far back we look to measure scroll speed
 
@@ -47,9 +47,9 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     while (recent.length && now - recent[0].t > SPEED_WINDOW_MS) recent.shift();
     return recent.reduce((sum, r) => sum + Math.abs(r.dy), 0) / SPEED_WINDOW_MS;
   };
-  // calm scroll (≈ 1 px/ms or less) → 650ms per step; the faster, the quicker (down to 230ms)
+  // calm scroll (≈ 1 px/ms or less) → 650ms per step; the faster, the quicker (down to 90ms)
   const gapFor = (v: number) =>
-    Math.round(Math.min(STEP_EVERY_MS, Math.max(FASTEST_STEP_MS, STEP_EVERY_MS / (1 + Math.max(0, v - 1) * 0.6))));
+    Math.round(Math.min(STEP_EVERY_MS, Math.max(FASTEST_STEP_MS, STEP_EVERY_MS / (1 + Math.max(0, v - 1) * 1.5))));
 
   const markActive = (i: number) => steps.forEach((el, n) => el.classList.toggle('active', n === i));
 
@@ -96,23 +96,35 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
   let held = false;
   let prevD = offsetFromMiddle();
 
-  // While held, the page itself can't scroll (class on <html>, see global.css).
-  // This stops trackpad momentum dead instead of fighting it (no vibration);
-  // the leftover swipe keeps arriving as wheel events and moves the dot instead.
+  // Normally the page is held simply by cancelling the scroll events (the
+  // scrollbar stays). But once a trackpad swipe is under way, browsers often
+  // won't let the rest of it be cancelled; only then is the page briefly made
+  // unscrollable (class on <html>, see global.css), until the swipe has ended.
+  // That stops the momentum dead instead of fighting it (no vibration).
+  let lockTimer = 0;
+  const lockBriefly = () => {
+    document.documentElement.classList.add('timeline-hold');
+    clearTimeout(lockTimer);
+    lockTimer = window.setTimeout(unlock, 160); // 160ms without uncancellable events = swipe over
+  };
+  const unlock = () => {
+    clearTimeout(lockTimer);
+    document.documentElement.classList.remove('timeline-hold');
+  };
+
   const hold = () => {
     held = true;
     pending = 0;
     stepGap = STEP_EVERY_MS;
     lastStepAt = performance.now(); // the dot first waits on its point
     parkAtMiddle();
-    document.documentElement.classList.add('timeline-hold');
     prevD = 0;
   };
   const release = () => {
     held = false;
     pending = 0;
     prevD = 0;
-    document.documentElement.classList.remove('timeline-hold');
+    unlock();
   };
 
   /* A scroll gesture (dy > 0 = down). Returns true if it was used to move the dot
@@ -160,7 +172,9 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
     (e) => {
       if (e.ctrlKey) return; // pinch-zoom
       const dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
-      if (gesture(dy) && e.cancelable) e.preventDefault();
+      if (!gesture(dy)) return;
+      if (e.cancelable) e.preventDefault();
+      else lockBriefly();
     },
     { passive: false },
   );
@@ -187,7 +201,9 @@ export function initTimeline(list: HTMLElement, dot: HTMLElement) {
       const y = e.touches[0].clientY;
       const dy = touchY - y;
       touchY = y;
-      if (gesture(dy) && e.cancelable) e.preventDefault();
+      if (!gesture(dy)) return;
+      if (e.cancelable) e.preventDefault();
+      else lockBriefly();
     },
     { passive: false },
   );
