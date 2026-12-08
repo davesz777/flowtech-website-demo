@@ -26,37 +26,37 @@ export const featured = {
   hu: {
     meta: 'Hagyományok Háza · Koncert · Élő közvetítés · Rendezvénytechnika',
     name: 'Peregnek a szemek',
-    text: 'Koncert a Hagyományok Házában. 12 kamerás közvetítés fix és mozgó kamerákkal, élőben vágva. Háttérvizuál, bejátszók és élő kép a kivetítőre.',
+    text: 'Koncert a Hagyományok Házában. 9 kamerás közvetítés fix és mozgó kamerákkal, élőben vágva. Háttérvizuál, bejátszók és élő kép a kivetítőre.',
   },
   en: {
     meta: 'Hagyományok Háza · Concert · Live streaming · Event AV',
     name: 'Peregnek a szemek',
-    text: 'A concert at the Hagyományok Háza (House of Hungarian Heritage). A 12-camera live broadcast with fixed and moving cameras, mixed live, plus background visuals, video playback and the live picture on the projection screen.',
+    text: 'A concert at the Hagyományok Háza (House of Hungarian Heritage). A 9-camera live broadcast with fixed and moving cameras, mixed live, plus background visuals, video playback and the live picture on the projection screen.',
   },
 };
 
 /** The project grid. Order here = order on the page. */
 export const projects: Project[] = [
   {
-    image: null,
+    image: '/media/references/reference02.jpg',
     url: null,
     hu: { meta: '[Ügyfél] · Élő közvetítés', name: '[Projekt neve]' },
     en: { meta: '[Client] · Live streaming', name: '[Project name]' },
   },
   {
-    image: null,
+    image: '/media/references/reference03.jpg',
     url: null,
     hu: { meta: '[Ügyfél] · Konferencia · Rendezvénytechnika', name: '[Projekt neve]' },
     en: { meta: '[Client] · Conference · Event AV', name: '[Project name]' },
   },
   {
-    image: null,
+    image: '/media/references/reference04.jpg',
     url: null,
     hu: { meta: '[Ügyfél] · Aftermovie', name: '[Projekt neve]' },
     en: { meta: '[Client] · Aftermovie', name: '[Project name]' },
   },
   {
-    image: null,
+    image: '/media/references/reference05.jpg',
     url: null,
     hu: { meta: '[Templom] · Szentmise élő közvetítése', name: '[Projekt neve]' },
     en: { meta: '[Church] · Mass live stream', name: '[Project name]' },

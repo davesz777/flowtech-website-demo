@@ -22,10 +22,10 @@ export const clientLogos: { name: string; src: string }[] = [];
  * null = show the [bracketed] placeholder. Example: '/media/services/live.jpg'
  */
 export const photos: Record<string, string | null> = {
-  servicesHero: null, // crew, cameras and LED wall at a real event
-  servicesLive: null, // vision mixer at a live event, LED wall behind
-  servicesEventAv: null, // mixing desk and stage at a conference
+  servicesHero: '/media/services/hero.jpg', // crew, cameras and LED wall at a real event
+  servicesLive: '/media/services/live-streaming.jpg', // vision mixer at a live event, LED wall behind
+  servicesEventAv: '/media/services/event-av.jpg', // mixing desk and stage at a conference
   servicesVideo: null, // still from one of our promo videos
-  servicesWeddings: null, // outdoor ceremony with discreet sound setup
+  servicesWeddings: '/media/services/wedding.jpg', // outdoor ceremony with discreet sound setup
   aboutTeam: null, // team photo at a real event
 };

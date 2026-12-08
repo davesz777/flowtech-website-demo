@@ -13,9 +13,9 @@ export const eventTypes = {
       { title: 'Vállalati rendezvények', text: 'Gálák, évzárók, termékbemutatók' },
       { title: 'Konferenciák', text: 'Helyszíni, hibrid és online' },
       { title: 'Koncertek és fesztiválok', text: 'Beltéren vagy szabadtéren, a hangról és a képről is gondoskodunk.' },
-      { title: 'Kulturális események és egyházi alkalmak', text: 'Előadások, kiállításmegnyitók, szentmisék és istentiszteletek, a helyszínen és élőben közvetítve' },
+      { title: 'Kulturális események és egyházi alkalmak', text: 'Előadások, kiállításmegnyitók, szentmisék, a helyszínen és élőben közvetítve' },
     ],
-    weddings: { title: 'Esküvők', text: 'Szertartás, zenekar és buli hangosítása, élő közvetítés', link: 'Részletek →' },
+    weddings: { title: 'Esküvők', text: 'Szertartás, zenekar és buli hangosítása, élő közvetítés, esküvői filmek', link: 'Részletek →' },
     more: { title: 'És még sok más', text: 'Díjátadók, sportesemények, iskolai rendezvények, bemutatók.', link: 'Meséld el, mit tervezel →' },
   },
   en: {
@@ -26,9 +26,9 @@ export const eventTypes = {
       { title: 'Corporate events', text: 'Galas, year-end parties, product launches' },
       { title: 'Conferences', text: 'On-site, hybrid and online' },
       { title: 'Concerts and festivals', text: 'Indoor or outdoor, sound and camera all taken care of.' },
-      { title: 'Cultural events and church services', text: 'Performances, exhibition openings, masses and services, on site and streamed live' },
+      { title: 'Cultural events and church services', text: 'Performances, exhibition openings, masses, on site and streamed live' },
     ],
-    weddings: { title: 'Weddings', text: 'Ceremony sound, band and party sound, live streaming', link: 'Details →' },
+    weddings: { title: 'Weddings', text: 'Ceremony sound, band and party sound, live streaming, wedding films', link: 'Details →' },
     more: { title: 'And more', text: 'Award ceremonies, sports events, school events, launches.', link: 'Tell us about yours →' },
   },
 } satisfies Record<Lang, unknown>;

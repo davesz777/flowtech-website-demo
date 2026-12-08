@@ -8,7 +8,7 @@ import ServiceBlock from './ServiceBlock.astro';
 import EventTypes from '../EventTypes.astro';
 import { services } from '../../content/services';
 import { photos } from '../../content/media';
-import { path, type Lang } from '../../i18n/routes';
+import { path, withBase, type Lang } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
 
 interface Props {
@@ -32,7 +32,7 @@ const w = c.weddings;
   <section class="hero">
     <div class="hero-media">
       {photos.servicesHero ? (
-        <img src={photos.servicesHero} alt="" />
+        <img src={withBase(photos.servicesHero)} alt="" />
       ) : (
         <p class="hero-placeholder">{c.heroMedia}</p>
       )}
@@ -137,6 +137,10 @@ const w = c.weddings;
     height: 100%;
     max-width: none;
     object-fit: cover;
+    /* opening photos are softly blurred so the title stays easy to read;
+       the slight zoom hides the blur's soft edges */
+    filter: blur(5px);
+    transform: scale(1.04);
   }
   .hero-placeholder {
     color: var(--placeholder-text);

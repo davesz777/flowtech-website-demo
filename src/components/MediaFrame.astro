@@ -3,6 +3,8 @@
   A photo box with rounded corners. Until a real photo is set in src/content/media.ts,
   it shows the [bracketed] placeholder text from the design.
 */
+import { withBase } from '../i18n/routes';
+
 interface Props {
   src?: string | null;
   /** Placeholder text (may contain <br>). Also used as alt text, without the brackets. */
@@ -23,7 +25,7 @@ const altText =
 ---
 
 <div class:list={['media-frame', `tone-${tone}`, className]}>
-  {src ? <img src={src} alt={altText} loading="lazy" decoding="async" /> : <p class="media-placeholder" set:html={placeholder} />}
+  {src ? <img src={withBase(src)} alt={altText} loading="lazy" decoding="async" /> : <p class="media-placeholder" set:html={placeholder} />}
   {live && <span class="live-badge"><span class="tally-dot"></span>LIVE</span>}
 </div>
 
