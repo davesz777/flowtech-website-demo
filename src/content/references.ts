@@ -40,14 +40,14 @@ export const projects: Project[] = [
   {
     image: '/media/references/reference02.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Hangosítás', name: 'Szalagavató' },
-    en: { meta: '[Client] · Sound', name: 'Graduation ball' },
+    hu: { meta: 'Hangosítás', name: 'Szalagavató' },
+    en: { meta: 'Sound', name: 'Graduation ball' },
   },
   {
     image: '/media/references/reference03.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Konferencia · Rendezvénytechnika', name: '[Projekt neve]' },
-    en: { meta: '[Client] · Conference · Event AV', name: '[Project name]' },
+    hu: { meta: 'Hangosítás', name: 'Színházi előadás' },
+    en: { meta: 'Sound', name: 'Theatre performance' },
   },
   {
     image: '/media/references/reference04.jpg',
@@ -58,20 +58,20 @@ export const projects: Project[] = [
   {
     image: '/media/references/reference05.jpg',
     url: null,
-    hu: { meta: '[Templom] · Közvetítés · Hangosítás', name: 'Szentmise' },
-    en: { meta: '[Church] · Live streaming · Sound', name: 'Holy Mass' },
+    hu: { meta: 'Közvetítés · Hangosítás', name: 'Szentmise · Szent István Bazilika' },
+    en: { meta: 'Live streaming · Sound', name: 'Holy Mass · St Stephen’s Basilica' },
   },
   {
     image: '/media/references/reference06.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Rendezvénytechnika', name: 'Konferencia' },
-    en: { meta: '[Client] · Event AV', name: 'Conference' },
+    hu: { meta: 'Rendezvénytechnika', name: 'Konferencia' },
+    en: { meta: 'Event AV', name: 'Conference' },
   },
   {
     image: '/media/references/reference07.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Hangosítás', name: 'Kültéri koncert' },
-    en: { meta: '[Client] · Sound', name: 'Outdoor concert' },
+    hu: { meta: 'Hangosítás', name: 'Kültéri koncert' },
+    en: { meta: 'Sound', name: 'Outdoor concert' },
   },
 ];
 

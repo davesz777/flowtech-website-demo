@@ -198,7 +198,9 @@ const q = quote[lang];
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    /* 3 per row; each card keeps the width it would have in a 4-column row */
+    grid-template-columns: repeat(3, minmax(0, calc((100% - 60px) / 4)));
+    justify-content: center;
     gap: 32px 20px;
   }
   .card {

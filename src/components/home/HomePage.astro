@@ -104,7 +104,7 @@ const slots = Array.from({ length: slotCount }, (_, offset) => {
             <ul class="ticker">
               {items.map((logo, j) => (
                 <li class="ticker-item" aria-hidden={j >= logos.length ? 'true' : undefined}>
-                  {logo.src ? <img src={logo.src} alt={logo.name} loading="lazy" /> : <span>{logo.name}</span>}
+                  {logo.src ? <img src={withBase(logo.src)} alt={logo.name} decoding="async" /> : <span>{logo.name}</span>}
                 </li>
               ))}
             </ul>
