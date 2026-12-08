@@ -24,7 +24,9 @@ const logos = clientLogos.length
 const TICKER_SECONDS = 20; // time for one full loop through all logos
 const itemSeconds = TICKER_SECONDS / logos.length;
 const defaultShifts = [0.1, 0.3, 0.5, 0.7]; // used if JavaScript is off
-const slots = [0, 1, 2, 3].map((offset) => {
+// with fewer than 4 logos, show one box per logo, so no logo appears twice at once
+const slotCount = Math.min(4, logos.length);
+const slots = Array.from({ length: slotCount }, (_, offset) => {
   const rotated = logos.map((_, i) => logos[(i + offset) % logos.length]);
   return [...rotated, ...rotated]; // doubled so the upward scroll loops seamlessly
 });
@@ -96,7 +98,7 @@ const slots = [0, 1, 2, 3].map((offset) => {
   <section class="clients" aria-label={c.clientsLabel}>
     <div class="container clients-inner">
       <p class="eyebrow clients-label">{c.trustedBy}</p>
-      <div class="slots">
+      <div class="slots" data-count={slotCount} style={`--count: ${slotCount}`}>
         {slots.map((items, i) => (
           <div class="slot" aria-hidden={i > 0 ? "true" : undefined} style={`--shift: ${defaultShifts[i]}; --item-time: ${itemSeconds}s; --loop-time: ${TICKER_SECONDS}s`}>
             <ul class="ticker">
@@ -342,7 +344,9 @@ const slots = [0, 1, 2, 3].map((offset) => {
   }
   .slots {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    /* boxes keep the 4-column width even when there are fewer of them */
+    grid-template-columns: repeat(var(--count, 4), minmax(0, calc((100% - 60px) / 4)));
+    justify-content: center;
     gap: 20px;
   }
   .slot {
@@ -364,14 +368,15 @@ const slots = [0, 1, 2, 3].map((offset) => {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24px;
+    padding: 16px;
     color: var(--steel);
     font-size: 15px;
     text-align: center;
   }
   .ticker-item img {
-    max-height: 56px;
+    max-height: 88px;
     max-width: 80%;
+    border-radius: 8px;
     width: auto;
     object-fit: contain;
   }
@@ -432,9 +437,13 @@ const slots = [0, 1, 2, 3].map((offset) => {
       top: 2px;
       left: -8px;
     }
+    /* phones: 4 boxes as 2 × 2; fewer boxes stay in one row */
     .slots {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
       gap: 12px;
+    }
+    .slots[data-count='4'] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .slot,
     .ticker-item {

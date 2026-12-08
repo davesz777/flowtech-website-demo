@@ -40,8 +40,8 @@ export const projects: Project[] = [
   {
     image: '/media/references/reference02.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Élő közvetítés', name: '[Projekt neve]' },
-    en: { meta: '[Client] · Live streaming', name: '[Project name]' },
+    hu: { meta: '[Ügyfél] · Hangosítás', name: 'Szalagavató' },
+    en: { meta: '[Client] · Sound', name: 'Graduation ball' },
   },
   {
     image: '/media/references/reference03.jpg',
@@ -52,26 +52,26 @@ export const projects: Project[] = [
   {
     image: '/media/references/reference04.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Aftermovie', name: '[Projekt neve]' },
-    en: { meta: '[Client] · Aftermovie', name: '[Project name]' },
+    hu: { meta: 'Bethesda · Közvetítés', name: 'Online szakmai előadás' },
+    en: { meta: 'Bethesda · Live streaming', name: 'Online professional lecture' },
   },
   {
     image: '/media/references/reference05.jpg',
     url: null,
-    hu: { meta: '[Templom] · Szentmise élő közvetítése', name: '[Projekt neve]' },
-    en: { meta: '[Church] · Mass live stream', name: '[Project name]' },
+    hu: { meta: '[Templom] · Közvetítés · Hangosítás', name: 'Szentmise' },
+    en: { meta: '[Church] · Live streaming · Sound', name: 'Holy Mass' },
   },
   {
-    image: null,
+    image: '/media/references/reference06.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Koncert · LED-fal', name: '[Projekt neve]' },
-    en: { meta: '[Client] · Concert · LED wall', name: '[Project name]' },
+    hu: { meta: '[Ügyfél] · Rendezvénytechnika', name: 'Konferencia' },
+    en: { meta: '[Client] · Event AV', name: 'Conference' },
   },
   {
-    image: null,
+    image: '/media/references/reference07.jpg',
     url: null,
-    hu: { meta: '[Ügyfél] · Promóvideó', name: '[Projekt neve]' },
-    en: { meta: '[Client] · Promo video', name: '[Project name]' },
+    hu: { meta: '[Ügyfél] · Hangosítás', name: 'Kültéri koncert' },
+    en: { meta: '[Client] · Sound', name: 'Outdoor concert' },
   },
 ];
 

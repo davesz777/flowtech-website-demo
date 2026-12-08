@@ -15,7 +15,11 @@ export const showreel: { video: string | null; poster: string | null } = {
  * Add as many as you like; the 4 scrolling slots cycle through them.
  * Example: { name: 'Hagyományok Háza', src: '/media/clients/hagyomanyok-haza.svg' }
  */
-export const clientLogos: { name: string; src: string }[] = [];
+export const clientLogos: { name: string; src: string }[] = [
+  { name: 'Bethesda Gyermekkórház', src: '/media/clients/bethesda.jpg' },
+  { name: 'Molnár Levente', src: '/media/clients/molnar-levente.jpg' },
+  { name: 'SobriBoogie', src: '/media/clients/sobriboogie.jpg' },
+];
 
 /**
  * Photos for the Services page (and later About/References).
@@ -27,5 +31,5 @@ export const photos: Record<string, string | null> = {
   servicesEventAv: '/media/services/event-av.jpg', // mixing desk and stage at a conference
   servicesVideo: null, // still from one of our promo videos
   servicesWeddings: '/media/services/wedding.jpg', // outdoor ceremony with discreet sound setup
-  aboutTeam: null, // team photo at a real event
+  aboutTeam: '/media/about/team.jpg', // team photo at a real event
 };

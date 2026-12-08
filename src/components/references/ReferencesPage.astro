@@ -198,8 +198,8 @@ const q = quote[lang];
     margin: 0;
     padding: 0;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-    gap: 40px 24px;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 32px 20px;
   }
   .card {
     display: flex;
@@ -223,7 +223,7 @@ const q = quote[lang];
   }
   .card-name {
     font-weight: 700;
-    font-size: 22px;
+    font-size: 19px;
     line-height: 1.3;
   }
   .card-link:hover .card-media {
@@ -295,12 +295,11 @@ const q = quote[lang];
       gap: 24px;
     }
   }
-  /* below ~720px the 320px minimum would force one column anyway;
-     make sure it never overflows on small phones */
+  /* phones: two small cards side by side, one column on very narrow screens */
   @media (max-width: 720px) {
     .projects {
-      grid-template-columns: 1fr;
-      gap: 32px;
+      grid-template-columns: repeat(auto-fill, minmax(min(160px, 100%), 1fr));
+      gap: 24px 12px;
     }
     .featured-media,
     .featured-text,
