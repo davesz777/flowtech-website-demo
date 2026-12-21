@@ -32,7 +32,7 @@ const w = c.weddings;
   <section class="hero">
     <div class="hero-media">
       {photos.servicesHero ? (
-        <img src={withBase(photos.servicesHero)} alt="" />
+        <img src={withBase(photos.servicesHero)} alt="" fetchpriority="high" decoding="async" />
       ) : (
         <p class="hero-placeholder">{c.heroMedia}</p>
       )}
@@ -137,10 +137,15 @@ const w = c.weddings;
     height: 100%;
     max-width: none;
     object-fit: cover;
-    /* opening photos are softly blurred so the title stays easy to read;
-       the slight zoom hides the blur's soft edges */
-    filter: blur(5px);
-    transform: scale(1.04);
+    /* the photo file itself is softly blurred (see public/media/services/hero.jpg),
+       so the title stays easy to read */
+    /* the photo fades in gently with the title instead of popping in */
+    animation: hero-photo-in 1400ms var(--ease-out) both;
+  }
+  @keyframes hero-photo-in {
+    from {
+      opacity: 0;
+    }
   }
   .hero-placeholder {
     color: var(--placeholder-text);

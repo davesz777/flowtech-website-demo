@@ -92,6 +92,10 @@ const headingId = `${id}-heading`;
   .block.theme-paper {
     border-top: 0;
   }
+  /* no divider right under the opening photo */
+  :global(.hero) + .block {
+    border-top: 0;
+  }
   .block-inner {
     padding-block: 96px;
   }
