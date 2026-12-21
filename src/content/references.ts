@@ -75,10 +75,24 @@ export const projects: Project[] = [
   },
 ];
 
-/** Client quote on the light band at the bottom. */
+/** Client quote on the light band at the bottom. Each line in `text` is one paragraph. */
 export const quote = {
-  hu: { text: '[Rövid idézet egy valódi ügyféltől a közös munkáról.]', name: '[Név]', role: '[Beosztás, cég]' },
-  en: { text: '[A short quote from a real client about working with Flowtech.]', name: '[Name]', role: '[Role, company]' },
+  hu: {
+    text: [
+      'Az előzetes egyeztetések során rendkívül alaposak és türelmesek, aminek köszönhetően a rendezvény napján minden gördülékenyen zajlik. Hozzáállásuk profi, szakmailag maximálisan felkészültek, és az egész csapat nagyon segítőkész, megnyugtató a jelenlétük.',
+      'Bátran ajánlom őket azoknak is, akik nem mozognak otthonosan a technika világában, személyes tapasztalatból tudom, hogy nyitottan és figyelmesen állnak a kevésbé hozzáértő partnerekhez is.',
+    ],
+    name: '[Név]',
+    role: '[Beosztás, cég]',
+  },
+  en: {
+    text: [
+      'During the preliminary consultations, they are extremely thorough and patient, which ensures that everything runs smoothly on the day of the event. Their approach is professional; they are perfectly prepared from a technical standpoint, and the entire team is very helpful – their presence is reassuring.',
+      'I highly recommend them even to those who aren’t comfortable with technology; I know from personal experience that they are open-minded and attentive even toward partners who are less tech-savvy.',
+    ],
+    name: '[Name]',
+    role: '[Role, company]',
+  },
 };
 
 /** Page texts. */
