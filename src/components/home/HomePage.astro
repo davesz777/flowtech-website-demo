@@ -23,9 +23,9 @@ const logos = clientLogos.length
   : [1, 2, 3, 4].map((n) => ({ name: c.logoPlaceholder(n), src: '' }));
 const TICKER_SECONDS = 20; // time for one full loop through all logos
 const itemSeconds = TICKER_SECONDS / logos.length;
-const defaultShifts = [0.1, 0.3, 0.5, 0.7]; // used if JavaScript is off
-// with fewer than 4 logos, show one box per logo, so no logo appears twice at once
-const slotCount = Math.min(4, logos.length);
+const defaultShifts = [0.1, 0.35, 0.6]; // used if JavaScript is off
+// 3 boxes (fewer if there are fewer logos, so no logo appears twice at once)
+const slotCount = Math.min(3, logos.length);
 const slots = Array.from({ length: slotCount }, (_, offset) => {
   const rotated = logos.map((_, i) => logos[(i + offset) % logos.length]);
   return [...rotated, ...rotated]; // doubled so the upward scroll loops seamlessly
@@ -345,9 +345,7 @@ const slots = Array.from({ length: slotCount }, (_, offset) => {
   }
   .slots {
     display: grid;
-    /* boxes keep the 4-column width even when there are fewer of them */
-    grid-template-columns: repeat(var(--count, 4), minmax(0, calc((100% - 60px) / 4)));
-    justify-content: center;
+    grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
     gap: 20px;
   }
   .slot {
@@ -438,13 +436,8 @@ const slots = Array.from({ length: slotCount }, (_, offset) => {
       top: 2px;
       left: -8px;
     }
-    /* phones: 4 boxes as 2 × 2; fewer boxes stay in one row */
     .slots {
-      grid-template-columns: repeat(var(--count, 4), minmax(0, 1fr));
       gap: 12px;
-    }
-    .slots[data-count='4'] {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
     }
     .slot,
     .ticker-item {

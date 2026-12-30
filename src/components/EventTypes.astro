@@ -94,31 +94,30 @@ const c = eventTypes[lang];
     font-size: 15px;
     color: var(--steel);
   }
+  /* weddings: a slightly lighter grey card, so it stands out a little without
+     looking like the main thing we do */
   .tile-weddings {
-    background: var(--paper);
-    color: var(--ink);
-    border-color: var(--paper);
+    background: var(--graphite-2);
+    border-color: #34363b;
   }
   .tile-weddings:hover {
-    border-color: var(--paper);
-  }
-  .tile-weddings p {
-    color: var(--muted-on-paper);
+    border-color: #4a4d53;
   }
   .tile-button {
     margin-top: auto;
     align-self: flex-start;
     padding: 8px 16px;
-    border: 1px solid var(--ink);
+    border: 1px solid #5a5d63;
     border-radius: var(--radius-sm);
-    color: var(--ink);
+    color: var(--white);
     font-weight: 500;
     text-decoration: none;
     transition: background-color 150ms ease;
   }
   .tile-button:hover {
-    color: var(--ink);
-    background: rgba(14, 15, 17, 0.06);
+    color: var(--white);
+    border-color: var(--silver);
+    background: rgba(255, 255, 255, 0.06);
   }
   .tile-more {
     border: 1px dashed #44474d;

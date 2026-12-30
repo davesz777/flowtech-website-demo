@@ -21,6 +21,8 @@ export const clientLogos: { name: string; src: string }[] = [
   { name: 'Molnár Levente', src: '/media/clients/molnar-levente.jpg' },
   { name: 'SobriBoogie', src: '/media/clients/sobriboogie.jpg' },
   { name: '3in1', src: '/media/clients/3in1.jpg' },
+  { name: 'Regnum Marianum', src: '/media/clients/regnum.png' },
+  { name: 'Fóti Római Katolikus Egyházközség', src: '/media/clients/fot-romkat.png' },
 ];
 
 /**

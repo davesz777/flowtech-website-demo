@@ -62,7 +62,7 @@ const [open, close] = lang === 'hu' ? ['„', '”'] : ['“', '”'];
               {p.image ? <img src={withBase(p.image)} alt="" loading="lazy" decoding="async" /> : c.projectPhoto}
             </span>
             <span class="meta">{t.meta}</span>
-            <h3 class="card-name">{t.name}</h3>
+            <h3 class="card-name">{t.name.split('\n').map((line, i) => <Fragment>{i > 0 && <br />}{line}</Fragment>)}</h3>
           </Fragment>
         );
         return (

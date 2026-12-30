@@ -9,6 +9,7 @@
     url   – a link to the video or article, e.g. 'https://youtu.be/…'
             (null = the card is not clickable)
     hu/en – the small grey line above the name (client · type) and the project name
+            (\n in a name starts a new line)
 */
 import type { Lang } from '../i18n/routes';
 
@@ -42,38 +43,38 @@ export const projects: Project[] = [
   {
     image: '/media/references/reference02.jpg',
     url: null,
-    hu: { meta: 'Hangosítás', name: 'Szalagavató' },
-    en: { meta: 'Sound', name: 'Graduation ball' },
+    hu: { meta: 'Hangosítás', name: 'Szalagavatók' },
+    en: { meta: 'Sound', name: 'Graduation balls' },
   },
   {
     image: '/media/references/reference03.jpg',
     url: null,
-    hu: { meta: 'Hangosítás', name: 'Színházi előadás' },
-    en: { meta: 'Sound', name: 'Theatre performance' },
+    hu: { meta: 'Hangosítás', name: 'Színházi előadások' },
+    en: { meta: 'Sound', name: 'Theatre performances' },
   },
   {
     image: '/media/references/reference04.jpg',
     url: null,
-    hu: { meta: 'Bethesda · Közvetítés', name: 'Online szakmai előadás' },
-    en: { meta: 'Bethesda · Live streaming', name: 'Online professional lecture' },
+    hu: { meta: 'Bethesda · Közvetítés', name: 'Online szakmai előadások' },
+    en: { meta: 'Bethesda · Live streaming', name: 'Online professional lectures' },
   },
   {
     image: '/media/references/reference05.jpg',
     url: null,
-    hu: { meta: 'Közvetítés · Hangosítás', name: 'Szentmise · Szent István Bazilika' },
-    en: { meta: 'Live streaming · Sound', name: 'Holy Mass · St Stephen’s Basilica' },
+    hu: { meta: 'Közvetítés · Hangosítás', name: 'Szentmisék\nSzent István Bazilika' },
+    en: { meta: 'Live streaming · Sound', name: 'Holy Masses\nSt Stephen’s Basilica' },
   },
   {
     image: '/media/references/reference06.jpg',
     url: null,
-    hu: { meta: 'Rendezvénytechnika', name: 'Konferencia' },
-    en: { meta: 'Event AV', name: 'Conference' },
+    hu: { meta: 'Rendezvénytechnika', name: 'Konferenciák' },
+    en: { meta: 'Event AV', name: 'Conferences' },
   },
   {
     image: '/media/references/reference07.jpg',
     url: null,
-    hu: { meta: 'Hangosítás', name: 'Kültéri koncert' },
-    en: { meta: 'Sound', name: 'Outdoor concert' },
+    hu: { meta: 'Hangosítás', name: 'Kültéri koncertek' },
+    en: { meta: 'Sound', name: 'Outdoor concerts' },
   },
 ];
 

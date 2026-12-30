@@ -14,7 +14,7 @@ interface Props {
   label: string;
   heading: string;
   text: string;
-  media: { src?: string | null; placeholder: string; live?: boolean };
+  media: { src?: string | null; video?: { src: string; poster?: string | null } | null; placeholder: string; live?: boolean };
   features: { title: string; text: string }[];
   /** Index of a feature card that gets a red dot (e.g. the live stream one). */
   dotFeature?: number;
@@ -55,6 +55,7 @@ const headingId = `${id}-heading`;
       <MediaFrame
         class="intro-media"
         src={media.src}
+        video={media.video}
         placeholder={media.placeholder}
         tone={theme === 'paper' ? 'light' : 'dark'}
         live={media.live}

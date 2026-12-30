@@ -304,8 +304,10 @@ const serviceIds: ServiceId[] = ['live-streaming', 'event-av', 'video-production
     font-size: 16px;
   }
   .intro-email {
+    max-width: 100%;
     font-size: 20px;
     text-decoration: none;
+    overflow-wrap: anywhere; /* long address: may wrap on narrow phones */
   }
   .intro-phone {
     color: var(--silver);

@@ -7,7 +7,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import ServiceBlock from './ServiceBlock.astro';
 import EventTypes from '../EventTypes.astro';
 import { services } from '../../content/services';
-import { photos } from '../../content/media';
+import { photos, showreel } from '../../content/media';
 import { path, withBase, type Lang } from '../../i18n/routes';
 import { t } from '../../i18n/ui';
 
@@ -62,7 +62,13 @@ const w = c.weddings;
       label={b.label}
       heading={b.heading}
       text={b.text}
-      media={{ src: blockPhotos[b.id], placeholder: b.media, live: b.id === 'live-streaming' }}
+      media={{
+        src: blockPhotos[b.id],
+        // Video production shows the showreel as a silent loop
+        video: b.id === 'video-production' && showreel.videoSmall ? { src: showreel.videoSmall, poster: showreel.poster } : null,
+        placeholder: b.media,
+        live: b.id === 'live-streaming',
+      }}
       features={b.features}
       note={b.note}
       detailsHref={detailed}
@@ -132,9 +138,10 @@ const w = c.weddings;
   }
   .hero-media img {
     position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
+    /* 1px past each edge, so no grey hairline of the background shows at the bottom */
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
     max-width: none;
     object-fit: cover;
     /* the photo file itself is softly blurred (see public/media/services/hero.jpg),
