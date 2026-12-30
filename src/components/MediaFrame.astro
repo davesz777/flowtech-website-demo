@@ -26,7 +26,7 @@ const altText =
     .replace(/^(Fotó|Photo):\s*/i, '');
 ---
 
-<div class:list={['media-frame', `tone-${tone}`, className]}>
+<div class:list={['media-frame', `tone-${tone}`, { 'has-video': video }, className]}>
   {video ? (
     <video autoplay muted loop playsinline preload="metadata" poster={video.poster ? withBase(video.poster) : undefined} aria-hidden="true">
       <source src={withBase(video.src)} type="video/mp4" />
@@ -53,6 +53,10 @@ const altText =
   .tone-dark {
     background: var(--graphite);
     border: 1px solid var(--line);
+  }
+  /* videos are widescreen */
+  .has-video {
+    aspect-ratio: 16 / 9;
   }
   .tone-light {
     background: #e6e5e0;

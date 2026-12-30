@@ -125,7 +125,9 @@ const w = c.weddings;
     min-height: 640px;
     display: flex;
     align-items: center;
-    background: var(--graphite-2);
+    /* same colour as the section below: Safari can let the background bleed
+       through as a hairline at the photo's bottom edge */
+    background: var(--ink);
     overflow: hidden;
   }
   .hero-media {

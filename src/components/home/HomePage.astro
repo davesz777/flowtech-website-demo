@@ -345,7 +345,9 @@ const slots = Array.from({ length: slotCount }, (_, offset) => {
   }
   .slots {
     display: grid;
-    grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
+    /* each box keeps the size of a 4-box row (as in the design), centred */
+    grid-template-columns: repeat(var(--count, 3), minmax(0, calc((100% - 60px) / 4)));
+    justify-content: center;
     gap: 20px;
   }
   .slot {
@@ -437,6 +439,7 @@ const slots = Array.from({ length: slotCount }, (_, offset) => {
       left: -8px;
     }
     .slots {
+      grid-template-columns: repeat(var(--count, 3), minmax(0, 1fr));
       gap: 12px;
     }
     .slot,
