@@ -32,14 +32,21 @@ const [open, close] = lang === 'hu' ? ['„', '”'] : ['“', '”'];
   <section class="container featured-wrap" aria-labelledby="featured-title">
     <article class="featured">
       <div class="featured-media">
-        {featured.image ? <img src={withBase(featured.image)} alt={f.name} /> : <p class="placeholder">{c.featuredMedia}</p>}
+        {featured.video ? (
+          <video autoplay muted loop playsinline preload="auto" poster={featured.poster ? withBase(featured.poster) : undefined} aria-hidden="true">
+            <source src={withBase(featured.video)} type="video/mp4" />
+          </video>
+        ) : featured.image ? (
+          <img src={withBase(featured.image)} alt={f.name} />
+        ) : (
+          <p class="placeholder">{c.featuredMedia}</p>
+        )}
         <span class="badge">{c.featuredBadge}</span>
       </div>
       <div class="featured-text">
         <p class="meta">{f.meta}</p>
         <h2 id="featured-title" class="featured-title">{f.name}</h2>
         <p class="featured-desc">{f.text}</p>
-        <a href={featured.url ? withBase(featured.url) : '#'} class="featured-link">{c.watch}</a>
       </div>
     </article>
   </section>
@@ -144,6 +151,7 @@ const [open, close] = lang === 'hu' ? ['„', '”'] : ['“', '”'];
     overflow: hidden;
   }
   .featured-media img,
+  .featured-media video,
   .card-media img {
     position: absolute;
     inset: 0;
@@ -186,11 +194,6 @@ const [open, close] = lang === 'hu' ? ['„', '”'] : ['“', '”'];
   }
   .featured-desc {
     color: var(--silver);
-  }
-  .featured-link {
-    align-self: flex-start;
-    font-weight: 500;
-    text-decoration: none;
   }
 
   /* ---------- project grid ---------- */

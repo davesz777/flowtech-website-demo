@@ -5,9 +5,10 @@
 */
 
 /** Home hero showreel: muted, looping. The poster is shown while the video loads. */
-export const showreel: { video: string | null; poster: string | null } = {
-  video: null, // e.g. '/media/showreel.mp4'
-  poster: null, // e.g. '/media/showreel-poster.jpg'
+export const showreel: { video: string | null; videoSmall: string | null; poster: string | null } = {
+  video: '/media/video/showreel-1080.mp4', // full HD, for computers
+  videoSmall: '/media/video/showreel-720.mp4', // lighter version for phones (and the References card)
+  poster: '/media/video/showreel-poster.jpg', // first frame, shown while the video loads
 };
 
 /**

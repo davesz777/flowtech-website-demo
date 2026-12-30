@@ -37,7 +37,8 @@ const slots = Array.from({ length: slotCount }, (_, offset) => {
   <section class="hero">
     <div class="hero-media">
       {showreel.video ? (
-        <video autoplay muted loop playsinline preload="metadata" poster={showreel.poster ? withBase(showreel.poster) : undefined} aria-hidden="true">
+        <video autoplay muted loop playsinline preload="auto" poster={showreel.poster ? withBase(showreel.poster) : undefined} aria-hidden="true">
+          {showreel.videoSmall && <source src={withBase(showreel.videoSmall)} type="video/mp4" media="(max-width: 860px)" />}
           <source src={withBase(showreel.video)} type="video/mp4" />
         </video>
       ) : showreel.poster ? (

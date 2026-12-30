@@ -21,8 +21,10 @@ export interface Project {
 
 /** The big card at the top of the page. */
 export const featured = {
-  image: null as string | null, // e.g. '/media/references/peregnek-a-szemek.jpg'
-  url: null as string | null, // link to the video
+  // a silent looping clip; if video is null, the photo (image) is shown instead
+  video: '/media/video/showreel-720.mp4' as string | null,
+  poster: '/media/video/showreel-poster.jpg' as string | null,
+  image: null as string | null,
   hu: {
     meta: 'Hagyományok Háza · Koncert · Élő közvetítés · Rendezvénytechnika',
     name: 'Peregnek a szemek',
@@ -106,7 +108,6 @@ export const referencesPage: Record<
     lead: string;
     featuredBadge: string;
     featuredMedia: string;
-    watch: string;
     projectPhoto: string;
     projectsLabel: string;
   }
@@ -120,7 +121,6 @@ export const referencesPage: Record<
     lead: 'Válogatás élő közvetítéseinkből, rendezvénytechnikai munkáinkból és videóinkból.',
     featuredBadge: 'Kiemelt',
     featuredMedia: '[Videó vagy fotó a projektből]',
-    watch: 'Videó megtekintése →',
     projectPhoto: '[Projektfotó]',
     projectsLabel: 'További projektek',
   },
@@ -133,7 +133,6 @@ export const referencesPage: Record<
     lead: 'A selection of our live streams, event technology and video productions.',
     featuredBadge: 'Featured',
     featuredMedia: '[Video or photo from the project]',
-    watch: 'Watch the video →',
     projectPhoto: '[Project photo]',
     projectsLabel: 'More projects',
   },
